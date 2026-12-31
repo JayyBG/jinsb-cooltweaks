@@ -1,16 +1,18 @@
 // LockHTML - a live web page / animated HTML behind the lock screen (and/or the home screen).
 //
-// A WKWebView is inserted as a subview just above the wallpaper on the cover sheet (the same place VideoLockscreen
-// puts its video), so it renders over the wallpaper but under the clock and notifications. Two sources that need no
-// file access: a self-contained built-in animation (loadHTMLString), or any URL (loadRequest) - point it at your own
-// hosted HTML. WKWebView runs in SpringBoard, so every step is guarded and logged; WebKit is loaded if it is missing.
+// The page is a WKWebView at the very back of the cover sheet (CSCoverSheetView). The stock wallpaper is not in that
+// view but behind it, so the page covers the wallpaper and stays under the clock, the buttons and the notifications.
+//
+// Two things matter for the swipe:
+//  - The page is a child of the cover sheet and is never shown or hidden by a timer. It comes down and goes up with
+//    the cover sheet. (1.1 polled once a second: the page popped in more than a second late.)
+//  - The cover sheet is TWO screens tall (440x1912 on a 440x956 screen); only the upper half is the lock screen. The
+//    page is one screen tall. (1.1 filled both: a second screen of page went over the home screen on the way up.)
+//
+// Sources without file access: the built-in animation, or any URL.
 
-const LOCK_HOSTS = ["CSCoverSheetView", "PRUIPosterView", "PRUIWallpaperView", "SBFWallpaperView",
-                    "SBFStaticWallpaperView", "CSBackgroundView", "SBWallpaperView"];
-const HOME_HOSTS = ["SBWallpaperView", "SBFWallpaperView", "SBHomeScreenWallpaperView", "SBFStaticWallpaperView"];
-const LOCK_MANAGERS = ["SBLockScreenManager", "SBLockStateAggregator"];
-const BG_RE = /Wallpaper|Poster|Background|Backdrop|Canvas/i;                 // subviews we want the web view to sit above
 const WEB_TAG = 934521;
+const HOME_VIEWS = ["SBWallpaperView", "SBFWallpaperView", "SBHomeScreenWallpaperView", "SBFStaticWallpaperView"];
 
 const DEFAULT_HTML =
 "<!doctype html><html><head><meta name=viewport content='width=device-width,initial-scale=1,viewport-fit=cover'>" +
@@ -35,110 +37,98 @@ const DEFAULT_HTML =
 "x.globalCompositeOperation='source-over';requestAnimationFrame(frame);}requestAnimationFrame(frame);" +
 "</script></body></html>";
 
-let on = true, lastSaid = "", dumped = false;
-let webs = [];                                                  // our WKWebViews
+let on = true, turns = 0;
+const webs = { lock: null, home: null };                        // our web view in each place
+const said = {};
 
-function say(msg) { if (msg !== lastSaid) { lastSaid = msg; log("LockHTML:", msg); } }
-function arrLen(a) { return a ? (a.length !== undefined ? a.length : (a.count ? a.count() : 0)) : 0; }
-function arrAt(a, i) { return a[i] !== undefined ? a[i] : a.objectAtIndex_(i); }
+function say(key, msg) { if (said[key] !== msg) { said[key] = msg; log("LockHTML:", msg); } }
 function trim(s) { return String(s || "").replace(/^\s+|\s+$/g, ""); }
-
-// --- geometry / lock state -----------------------------------------------------------------------------------
 function screenSize() { const b = cls("UIScreen").mainScreen().bounds(); return [b[2], b[3]]; }
-function fullSize(view) { try { const b = view.bounds(), s = screenSize(); return b[2] >= s[0] - 1 && b[3] >= s[1] - 1; } catch (e) { return false; } }
-function hostsFor(names) {
-  for (const name of names) { if (!cls(name)) continue;
-    const found = []; for (const v of views(name)) if (fullSize(v)) found.push(v);
-    if (found.length) return found; }
-  return [];
-}
-function locked() {
-  for (const name of LOCK_MANAGERS) { const c = cls(name); if (!c) continue;
-    try { const mgr = c.sharedInstance ? c.sharedInstance() : c.sharedInstance;
-      if (mgr && mgr.isUILocked) return !!mgr.isUILocked();
-      if (mgr && mgr.lockState) return mgr.lockState() >= 2; } catch (e) {} }
-  return false;
-}
-// "Is the lock screen / cover sheet actually on screen" - the right signal to hide the backdrop once you reach home.
-function lockVisible() {
-  const c = cls("SBCoverSheetPresentationManager");
-  if (c) { try { const m = c.sharedInstance ? c.sharedInstance() : null;
-    if (m) { if (m.isVisible) return !!m.isVisible(); if (m.isPresented) return !!m.isPresented(); } } catch (e) {} }
-  return locked();
+function wanted(place) {
+  const where = String(pref("where") || "Lock screen");
+  return on && (where === "Both" || where === (place === "lock" ? "Lock screen" : "Home screen"));
 }
 
-// --- WebKit ---------------------------------------------------------------------------------------------------
+// --- where the page goes -------------------------------------------------------------------------------------
+function coverSheet() {
+  // Its controller knows it even while it is away. views() walks every window, so it is only the second choice.
+  try {
+    const m = cls("SBLockScreenManager").sharedInstance();
+    if (m && m.respondsToSelector_("coverSheetViewController")) {
+      const c = m.coverSheetViewController(), v = c ? c.viewIfLoaded() : null;
+      if (v && String(v.class()) === "CSCoverSheetView") return v;
+    }
+  } catch (e) {}
+  return views("CSCoverSheetView")[0] || null;
+}
+function homeWallpaper() {
+  for (const name of HOME_VIEWS) { if (!cls(name)) continue; const v = views(name)[0]; if (v) return v; }
+  return null;
+}
+
+// --- the page ------------------------------------------------------------------------------------------------
 function webClass() {
   let k = cls("WKWebView");
   if (!k) { try { const b = cls("NSBundle").bundleWithPath_("/System/Library/Frameworks/WebKit.framework"); if (b) b.load(); } catch (e) {} k = cls("WKWebView"); }
   return k;
 }
-function loadContent(web) {
-  const src = String(pref("source") || "Built-in animation");
-  if (src.indexOf("Web") >= 0) {
-    const u = trim(pref("url"));
-    if (u) { try { web.call("loadRequest:", cls("NSURLRequest").requestWithURL_(cls("NSURL").URLWithString_(u))); say("loading " + u); return; } catch (e) { say("could not load URL (" + e + ") - using the built-in animation"); } }
-    else say("no URL set - using the built-in animation");
-  }
-  try { web.call("loadHTMLString:baseURL:", DEFAULT_HTML, null); say("built-in animation loaded"); } catch (e) { say("loadHTMLString failed: " + e); }
+function pageURL() { return String(pref("source") || "").indexOf("Web") >= 0 ? trim(pref("url")) : ""; }
+function load(web) {
+  const url = pageURL();
+  if (url) {
+    const u = cls("NSURL").URLWithString_(url);
+    if (u) { web.loadRequest_(cls("NSURLRequest").requestWithURL_(u)); say("page", "loading the web page from the settings"); return; }
+    say("page", "the URL in the settings is not valid - using the built-in animation");
+  } else say("page", "using the built-in animation");
+  web.call("loadHTMLString:baseURL:", DEFAULT_HTML, null);
+}
+function remove(place) {
+  const web = webs[place]; webs[place] = null;
+  if (web) try { web.removeFromSuperview(); } catch (e) {}
+}
+function attach(place) {
+  const WK = webClass(); if (!WK) { say(place, "WebKit is not available in SpringBoard - HTML cannot render here"); return; }
+  const host = place === "lock" ? coverSheet() : homeWallpaper();
+  if (!host) { say(place, "no " + place + " screen view found yet"); return; }
+  // what an earlier run of the app left in this view
+  for (let i = 0; i < 8; i++) { const old = host.viewWithTag_(WEB_TAG); if (!old) break; old.removeFromSuperview(); }
+
+  const s = screenSize(), frame = [0, 0, s[0], s[1]], UIColor = cls("UIColor");
+  const web = WK.alloc().call("initWithFrame:configuration:", frame, cls("WKWebViewConfiguration").alloc().init());
+  web.setTag_(WEB_TAG);
+  web.setUserInteractionEnabled_(!!pref("touch"));
+  web.setOpaque_(false);
+  // Until the built-in page has drawn, its own background colour shows instead of a flash of the wallpaper.
+  web.setBackgroundColor_(pageURL() ? UIColor.clearColor() : UIColor.call("colorWithRed:green:blue:alpha:", 0.02, 0.024, 0.04, 1));
+  const scroll = web.scrollView();
+  scroll.setScrollEnabled_(false);
+  scroll.setBackgroundColor_(UIColor.clearColor());
+  scroll.setContentInsetAdjustmentBehavior_(2);                 // never: no empty strip under the status bar, for any page
+  // the lower edge is round like the display's while it moves
+  try { web.layer().setCornerRadius_(cls("UIScreen").mainScreen()._displayCornerRadius()); web.setClipsToBounds_(true); } catch (e) {}
+  whenGone(web, "setHidden:", 1);
+  if (place === "lock") host.call("insertSubview:atIndex:", web, 0); else host.addSubview_(web);
+  webs[place] = web;
+  load(web);
+  const b = host.bounds();
+  say(place, place + " screen: page " + s.join("x") + " in " + String(host.class()) + " " + b[2] + "x" + b[3]);
 }
 
-// --- mounting: a web-view subview above the wallpaper --------------------------------------------------------
-function bgInsertIndex(host) {                                   // index just above the last background-ish subview
-  const subs = host.subviews(), n = arrLen(subs); let idx = n > 0 ? 1 : 0, dump = [];
-  for (let i = 0; i < n; i++) { try { const v = arrAt(subs, i), c = String(v.class()); dump.push(i + ":" + c); if (BG_RE.test(c)) idx = i + 1; } catch (e) {} }
-  if (!dumped) { dumped = true; log("LockHTML:", String(host.class()), "subviews [" + dump.join(", ") + "] -> insert at", idx); }
-  return idx;
-}
-function makeWeb(host) {
-  const WK = webClass();
-  if (!WK) { say("WebKit is not available in SpringBoard - HTML cannot render here"); return null; }
-  const b = host.bounds(), frame = [0, 0, b[2], b[3]];
-  try {
-    const cfg = cls("WKWebViewConfiguration").alloc().init();
-    const web = WK.alloc().call("initWithFrame:configuration:", frame, cfg);
-    web.setTag_(WEB_TAG); web.setOpaque_(false);
-    const clear = cls("UIColor").clearColor(); web.setBackgroundColor_(clear);
-    web.setUserInteractionEnabled_(!!pref("touch"));
-    try { const sv = web.scrollView(); if (sv) { sv.setScrollEnabled_(false); sv.setOpaque_(false); sv.setBackgroundColor_(clear); } } catch (e) {}
-    whenGone(web, "setHidden:", 1);
-    host.call("insertSubview:atIndex:", web, bgInsertIndex(host)); webs.push(web);
-    loadContent(web);
-    return web;
-  } catch (e) { say("web view could not be created: " + e); return null; }
-}
-function ensureWebOn(host) {
-  const subs = host.subviews(), n = arrLen(subs);
-  for (let i = 0; i < n; i++) { try { const v = arrAt(subs, i); if (v.tag && v.tag() === WEB_TAG) return v; } catch (e) {} }
-  return makeWeb(host);
-}
-function applyHosts(names) {
-  const hosts = hostsFor(names);
-  if (!hosts.length) { say("no wallpaper view found yet"); unmount(); return; }
-  const desc = [];
-  for (const h of hosts) {
-    const b = h.bounds(), frame = [0, 0, b[2], b[3]];
-    const web = ensureWebOn(h); if (!web) return;
-    web.setFrame_(frame); web.setUserInteractionEnabled_(!!pref("touch")); web.setHidden_(false);
-    desc.push(String(h.class()) + " " + Math.round(b[2]) + "x" + Math.round(b[3]));
-  }
-  const s = screenSize();
-  say("showing on " + hosts.length + " view(s): " + desc.join(", ") + " | screen " + Math.round(s[0]) + "x" + Math.round(s[1]));
-}
-function unmount() { for (const web of webs) { try { web.setHidden_(true); } catch (e) {} } }
-function teardown() { for (const web of webs) { try { web.removeFromSuperview(); } catch (e) {} } webs = []; }
-
-// --- tick ----------------------------------------------------------------------------------------------------
+// --- keeping it there ----------------------------------------------------------------------------------------
 function tick() {
-  if (!on) { unmount(); return; }
-  const where = String(pref("where") || "Lock screen"), onLock = lockVisible();
-  if (onLock && (where === "Lock screen" || where === "Both")) applyHosts(LOCK_HOSTS);
-  else if (!onLock && (where === "Home screen" || where === "Both")) applyHosts(HOME_HOSTS);
-  else unmount();
+  for (const place of ["lock", "home"]) {
+    try {
+      if (!wanted(place)) { remove(place); continue; }
+      const web = webs[place];
+      if (web && web.superview()) { say(place + "-window", place + " page is " + (web.window() ? "in" : "out of") + " a window"); continue; }
+      remove(place); attach(place);
+    } catch (e) { say(place, place + " screen failed: " + e); }
+  }
 }
+function settled() { return ["lock", "home"].every(p => !wanted(p) || webs[p]); }
 
-log("LockHTML: start on", device.model, "iOS", device.system, "| WKWebView:", !!webClass());
+log("LockHTML 1.2: start on", device.model, "iOS", device.system, "| WKWebView:", !!webClass());
 tick();
-every(1, tick);
-onPrefs(() => { teardown(); tick(); });
-onSwitch(state => { on = state; if (!on) unmount(); tick(); });
+every(1, () => { if (!settled() || ++turns % 5 === 0) tick(); });
+onPrefs(() => { remove("lock"); remove("home"); tick(); });
+onSwitch(state => { on = !!state; tick(); });
