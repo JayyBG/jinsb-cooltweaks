@@ -73,22 +73,34 @@ function newestIn(fm, dir) {                                      // the most re
   return best;
 }
 
+// The jinsb app's own Documents folder (On My iPhone -> jinsb in Files). NSString is a local class, so the tilde is
+// expanded against the app's home, not SpringBoard's. Playback still needs SpringBoard to be able to read this path.
+function appDocs() {
+  try { const p = cls("NSString").stringWithString_("~/Documents").stringByExpandingTildeInPath(); return p ? String(p) + "/" : null; } catch (e) { return null; }
+}
+
+function searchDirs() {
+  const dirs = []; const d = appDocs(); if (d) dirs.push(d);     // where files dropped in Files actually land
+  for (const x of DIRS) dirs.push(x);
+  return dirs;
+}
+
 function findFile() {
   const fm = cls("NSFileManager").defaultManager();
   const raw = String(pref("file") || "").replace(/^\s+|\s+$/g, "");
   if (raw) {                                                     // an explicit name or absolute path still wins
     if (raw[0] === "/") { try { return fm.fileExistsAtPath_(raw) ? raw : null; } catch (e) { return null; } }
-    for (const dir of DIRS) { const p = dir + raw; try { if (fm.fileExistsAtPath_(p)) return p; } catch (e) {} }
+    for (const dir of searchDirs()) { const p = dir + raw; try { if (fm.fileExistsAtPath_(p)) return p; } catch (e) {} }
     return null;
   }
-  for (const dir of DIRS) { const v = newestIn(fm, dir); if (v) return v; }   // blank = newest video in the first folder that has one
+  for (const dir of searchDirs()) { const v = newestIn(fm, dir); if (v) return v; }   // blank = newest video in the first folder that has one
   return null;
 }
 
 // --- build / tear down the player ----------------------------------------------------------------------------
 function build() {
   const path = findFile();
-  if (!path) { const want = String(pref("file") || "").replace(/^\s+|\s+$/g, ""); log("VideoLockscreen: no video found (" + (want ? "looked for '" + want + "'" : "no .mp4/.mov/.m4v") + " in " + DIRS.join(", ") + ")"); return false; }
+  if (!path) { const want = String(pref("file") || "").replace(/^\s+|\s+$/g, ""); log("VideoLockscreen: no video found (" + (want ? "looked for '" + want + "'" : "no .mp4/.mov/.m4v") + " in " + searchDirs().join(", ") + ")"); return false; }
   if (player && builtFor === path) return true;                 // already built from this file
   teardown();
   if (!cls("AVQueuePlayer") || !cls("AVPlayerLooper") || !cls("AVPlayerLayer")) {

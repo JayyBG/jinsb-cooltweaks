@@ -34,8 +34,20 @@ Keep the clip small and short — it loops. A 3–10 s 1080p H.264 clip is ideal
 
 ### If the video does not appear
 
-The clip has to sit where SpringBoard can read it. The jinsb Files folder usually works; if your build can't
-read it, copy the clip to `/var/mobile/Media/jinsb/` instead — the tweak looks there first (see `DIRS` in `tweak.js`).
+The clip has to sit where SpringBoard can read it. The tweak now also searches the jinsb Files folder (the app's
+Documents). Whether SpringBoard can read that folder depends on your build — confirm with this one line in the
+console (`inject cmd`, then write it into `Documents/rl_cmd.txt`):
+
+```
+js (()=>{const d=cls("NSString").stringWithString_("~/Documents").stringByExpandingTildeInPath();const fm=cls("NSFileManager").defaultManager();let l;try{l=JSON.stringify(fm.contentsOfDirectoryAtPath_error_(d,null))}catch(e){l=""+e}log("docs:",d);log("SB can list it:",l)})()
+```
+
+- If **SB can list it** shows your files (e.g. `["lockscreen.MOV"]`), SpringBoard can read the folder — the tweak
+  will find the video. Just drop the clip in **On My iPhone → jinsb** and leave the file setting blank (or keep the exact name).
+- If it shows `null`, `[]`, or an error, SpringBoard can't read the app folder on your build. Then put the clip at
+  `/var/mobile/Media/jinsb/` instead (a path SpringBoard can always read), or we switch to copying it there — send me
+  that line's output and I'll wire it up.
+
 Supported types: `.mp4`, `.mov`, `.m4v`.
 
 ## If the video does not appear — the 30-second probe
