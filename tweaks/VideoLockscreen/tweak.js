@@ -56,8 +56,11 @@ function newestIn(fm, dir) {                                      // newest vide
   return best;
 }
 
-// the jinsb app's own Documents folder; NSString is a local class, so "~" expands against the app's home
-function appDocs() { try { const p = cls("NSString").stringWithString_("~/Documents").stringByExpandingTildeInPath(); return p ? String(p) + "/" : null; } catch (e) { return null; } }
+// The jinsb app's own Documents folder. NSString results are copied to JS strings (so method chaining on them
+// does not work); __send routes the message to the string as a local NSString, expanding "~" to the app's home.
+function appDocs() {
+  try { const p = __send("~/Documents", "stringByExpandingTildeInPath", []); return (p && String(p)[0] === "/") ? String(p) + "/" : null; } catch (e) { return null; }
+}
 
 function candidateNames() {
   const raw = String(pref("file") || "").replace(/^\s+|\s+$/g, "");

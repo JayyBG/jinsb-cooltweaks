@@ -1,0 +1,58 @@
+{
+ "id": "com.34306.videolockscreen",
+ "name": "VideoLockscreen",
+ "version": "1.3",
+ "author": "you, with Claude",
+ "description": "Plays a looping video behind the lock screen. Put an .mp4 or .mov in the jinsb folder in Files.",
+ "section": "Lock Screen",
+ "prefs": [
+  {
+   "key": "file",
+   "title": "Video file (blank = newest in the folder)",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "key": "where",
+   "title": "Show it on",
+   "kind": "choice",
+   "default": "Lock screen",
+   "options": [
+    "Lock screen",
+    "Home screen",
+    "Both"
+   ]
+  },
+  {
+   "key": "fill",
+   "title": "Fit",
+   "kind": "choice",
+   "default": "Fill",
+   "options": [
+    "Fill",
+    "Fit",
+    "Stretch"
+   ]
+  },
+  {
+   "key": "dim",
+   "title": "Darken (%)",
+   "kind": "slider",
+   "default": 15,
+   "min": 0,
+   "max": 90,
+   "step": 5
+  },
+  {
+   "key": "sound",
+   "title": "Play sound",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "Pick from your gallery: in Photos, Share a video → Save to Files → On My iPhone → jinsb, named lockscreen.mov (or .mp4). Or type its exact name above. The clip is copied into place for SpringBoard; a short, small clip loops best."
+  }
+ ],
+ "script": "// VideoLockscreen - a looping video behind the lock screen (and/or the home screen).\n//\n// The file problem this solves: the tweak's code runs in the jinsb app, but the video has to be PLAYED by\n// SpringBoard, which cannot read the app's own Documents folder (where files dropped in Files land). So the\n// script reads the clip's bytes locally (the app can read its own file) and asks SpringBoard to write them to\n// /var/mobile/Media (which SpringBoard can read), then plays from there. If the clip is already somewhere\n// SpringBoard can read, it is used directly with no copy.\n//\n// Everything is guarded and logged: if AVFoundation is missing in SpringBoard, or SpringBoard cannot write the\n// cache, or no wallpaper view is found, the tweak logs one line and does nothing rather than crash.\n\nconst LOCK_HOSTS = [\"CSCoverSheetView\", \"PRUIPosterView\", \"PRUIWallpaperView\", \"SBFWallpaperView\",\n                    \"SBFStaticWallpaperView\", \"CSBackgroundView\", \"SBWallpaperView\"];\nconst HOME_HOSTS = [\"SBWallpaperView\", \"SBFWallpaperView\", \"SBHomeScreenWallpaperView\", \"SBFStaticWallpaperView\"];\nconst LOCK_MANAGERS = [\"SBLockScreenManager\", \"SBLockStateAggregator\"];\nconst DIRS = [\"/var/mobile/Media/jinsb/\", \"/var/mobile/Media/Downloads/\", \"/var/mobile/Media/\", \"/var/mobile/\"];\nconst GRAVITY = { Fill: \"resizeAspectFill\", Fit: \"resizeAspect\", Stretch: \"resize\" };\nconst VIDEO_EXT = [\"mp4\", \"mov\", \"m4v\"];\nconst CACHE = \"/var/mobile/Media/jinsb_videolockscreen.mov\";     // SpringBoard-readable copy we write once\nconst DEFAULT_NAMES = [\"lockscreen.mov\", \"lockscreen.MOV\", \"lockscreen.mp4\", \"lockscreen.MP4\", \"lockscreen.m4v\", \"lockscreen\"];\n\nlet player = null, looper = null, videoLayer = null, dimView = null;\nlet builtFor = null, host = null, on = true, lastSaid = \"\";\n\nfunction say(msg) { if (msg !== lastSaid) { lastSaid = msg; log(\"VideoLockscreen:\", msg); } }   // log once, not every tick\n\n// --- geometry / lock state -----------------------------------------------------------------------------------\nfunction screenSize() { const b = cls(\"UIScreen\").mainScreen().bounds(); return [b[2], b[3]]; }\nfunction fullSize(view) { try { const b = view.bounds(), s = screenSize(); return b[2] >= s[0] - 1 && b[3] >= s[1] - 1; } catch (e) { return false; } }\nfunction firstHost(names) { for (const name of names) { if (!cls(name)) continue; for (const v of views(name)) if (fullSize(v)) return v; } return null; }\nfunction locked() {\n  for (const name of LOCK_MANAGERS) { const c = cls(name); if (!c) continue;\n    try { const mgr = c.sharedInstance ? c.sharedInstance() : c.sharedInstance;\n      if (mgr && mgr.isUILocked) return !!mgr.isUILocked();\n      if (mgr && mgr.lockState) return mgr.lockState() >= 2; } catch (e) {} }\n  return false;\n}\n\n// --- finding / preparing the file ----------------------------------------------------------------------------\nfunction isVideo(name) { const d = name.lastIndexOf(\".\"); return d >= 0 && VIDEO_EXT.indexOf(name.slice(d + 1).toLowerCase()) >= 0; }\n\nfunction modTime(fm, path) {\n  try { const a = fm.attributesOfItemAtPath_error_(path, null); if (!a) return 0;\n    const d = a.objectForKey_ ? a.objectForKey_(\"NSFileModificationDate\") : a[\"NSFileModificationDate\"];\n    return d && d.timeIntervalSince1970 ? d.timeIntervalSince1970() : 0; } catch (e) { return 0; }\n}\n\nfunction newestIn(fm, dir) {                                      // newest video SpringBoard can see in one folder\n  let names = null; try { names = fm.contentsOfDirectoryAtPath_error_(dir, null); } catch (e) { return null; }\n  if (!names) return null;\n  const n = names.length !== undefined ? names.length : (names.count ? names.count() : 0);\n  let best = null, bestT = -1;\n  for (let i = 0; i < n; i++) { const name = String(names[i] !== undefined ? names[i] : names.objectAtIndex_(i));\n    if (!isVideo(name) || name === \"jinsb_videolockscreen.mov\") continue;\n    const t = modTime(fm, dir + name); if (t > bestT) { bestT = t; best = dir + name; } }\n  return best;\n}\n\n// The jinsb app's own Documents folder. NSString results are copied to JS strings (so method chaining on them\n// does not work); __send routes the message to the string as a local NSString, expanding \"~\" to the app's home.\nfunction appDocs() {\n  try { const p = __send(\"~/Documents\", \"stringByExpandingTildeInPath\", []); return (p && String(p)[0] === \"/\") ? String(p) + \"/\" : null; } catch (e) { return null; }\n}\n\nfunction candidateNames() {\n  const raw = String(pref(\"file\") || \"\").replace(/^\\s+|\\s+$/g, \"\");\n  const list = []; if (raw && raw[0] !== \"/\") list.push(raw);\n  for (const n of DEFAULT_NAMES) if (list.indexOf(n) < 0) list.push(n);\n  return list;\n}\n\n// Read the clip from the app's Documents (local read) and have SpringBoard write it to a readable cache.\nfunction copyFromAppDocs() {\n  const docs = appDocs(); if (!docs) return null;\n  let data = null, used = null;\n  for (const n of candidateNames()) {\n    try { const d = cls(\"NSData\").dataWithContentsOfFile_(docs + n); if (d && d.length && d.length() > 0) { data = d; used = n; break; } } catch (e) {}\n  }\n  if (!data) return null;                                        // nothing to copy (the file is not in the app folder)\n  const fm = cls(\"NSFileManager\").defaultManager();\n  let ok = false; try { ok = fm.createFileAtPath_contents_attributes_(CACHE, data, null); } catch (e) { say(\"SpringBoard could not write the cache: \" + e); return null; }\n  if (!ok) { say(\"SpringBoard could not write \" + CACHE + \" (read '\" + used + \"', \" + data.length() + \" bytes, from Files)\"); return null; }\n  say(\"copied '\" + used + \"' (\" + data.length() + \" bytes) from Files to \" + CACHE);\n  return CACHE;\n}\n\nfunction resolvePlayable() {\n  const fm = cls(\"NSFileManager\").defaultManager();\n  const raw = String(pref(\"file\") || \"\").replace(/^\\s+|\\s+$/g, \"\");\n  if (raw && raw[0] === \"/\") { try { return fm.fileExistsAtPath_(raw) ? raw : null; } catch (e) { return null; } }\n  for (const dir of DIRS) {                                      // already somewhere SpringBoard can read?\n    if (raw) { const p = dir + raw; try { if (fm.fileExistsAtPath_(p)) return p; } catch (e) {} }\n    else { const v = newestIn(fm, dir); if (v) return v; }\n  }\n  try { if (fm.fileExistsAtPath_(CACHE)) return CACHE; } catch (e) {}   // a cache we wrote earlier\n  return copyFromAppDocs();                                       // otherwise bring it over from the app folder\n}\n\n// --- build / tear down the player ----------------------------------------------------------------------------\nfunction build() {\n  const path = resolvePlayable();\n  if (!path) { say(\"no video found - put a clip named lockscreen.mov in On My iPhone \\u2192 jinsb (Files), or set its name in the settings\"); return false; }\n  if (player && builtFor === path) return true;\n  teardown();\n  if (!cls(\"AVQueuePlayer\") || !cls(\"AVPlayerLooper\") || !cls(\"AVPlayerLayer\")) { say(\"AVFoundation is not available in SpringBoard - cannot play video\"); return false; }\n  const item = cls(\"AVPlayerItem\").playerItemWithURL_(cls(\"NSURL\").fileURLWithPath_(path));\n  player = cls(\"AVQueuePlayer\").alloc().init();\n  looper = cls(\"AVPlayerLooper\").alloc().initWithPlayer_templateItem_(player, item);\n  videoLayer = cls(\"AVPlayerLayer\").alloc().init();\n  videoLayer.setPlayer_(player);\n  videoLayer.setHidden_(true);\n  whenGone(videoLayer, \"setHidden:\", 1);\n  builtFor = path;\n  say(\"ready from \" + path);\n  return true;\n}\n\nfunction teardown() {\n  try { if (player) player.pause(); } catch (e) {}\n  try { if (videoLayer) videoLayer.removeFromSuperlayer(); } catch (e) {}\n  try { if (dimView) dimView.removeFromSuperview(); } catch (e) {}\n  player = looper = videoLayer = dimView = null; builtFor = null; host = null;\n}\n\n// --- mount in a wallpaper view -------------------------------------------------------------------------------\nfunction dim() {\n  if (!dimView) { dimView = cls(\"UIView\").alloc().init(); dimView.setUserInteractionEnabled_(false);\n    dimView.setBackgroundColor_(cls(\"UIColor\").blackColor()); whenGone(dimView, \"setHidden:\", 1); }\n  return dimView;\n}\n\nfunction mount(target) {\n  if (!target) return;\n  const b = target.bounds(), frame = [0, 0, b[2], b[3]];\n  if (videoLayer.superlayer() !== target.layer()) target.layer().insertSublayer_atIndex_(videoLayer, 0);\n  videoLayer.setFrame_(frame);\n  videoLayer.setVideoGravity_(GRAVITY[String(pref(\"fill\"))] || \"resizeAspectFill\");\n  videoLayer.setHidden_(false);\n  const d = Number(pref(\"dim\")) / 100;\n  if (d > 0) { const v = dim(); if (v.superview() !== target) target.insertSubview_atIndex_(v, 0); v.setFrame_(frame); v.setAlpha_(d); v.setHidden_(false); }\n  else if (dimView) dimView.setHidden_(true);\n  try { player.setMuted_(!pref(\"sound\")); } catch (e) {}\n  player.play();\n  host = target;\n  say(\"playing on \" + String(target.class()));\n}\n\nfunction unmount() {\n  try { if (player) player.pause(); } catch (e) {}\n  try { if (videoLayer) videoLayer.setHidden_(true); } catch (e) {}\n  try { if (dimView) dimView.setHidden_(true); } catch (e) {}\n  host = null;\n}\n\n// --- the tick ------------------------------------------------------------------------------------------------\nfunction tick() {\n  if (!on) { unmount(); return; }\n  if (!build()) return;\n  const where = String(pref(\"where\") || \"Lock screen\"), isLocked = locked();\n  const wantLock = isLocked && (where === \"Lock screen\" || where === \"Both\");\n  const wantHome = !isLocked && (where === \"Home screen\" || where === \"Both\");\n  let target = null;\n  if (wantLock) target = firstHost(LOCK_HOSTS);\n  else if (wantHome) target = firstHost(HOME_HOSTS);\n  if (target) mount(target); else { if (wantLock || wantHome) say(\"no wallpaper view found yet\"); unmount(); }\n}\n\nlog(\"VideoLockscreen: start on\", device.model, \"iOS\", device.system, \"| AVFoundation:\", !!cls(\"AVQueuePlayer\"), \"| app folder:\", appDocs());\ntick();\nevery(1, tick);\nonPrefs(() => { const fm = cls(\"NSFileManager\").defaultManager(); try { fm.removeItemAtPath_error_(CACHE, null); } catch (e) {} teardown(); tick(); });   // settings change -> re-copy\nonSwitch(state => { on = state; if (!on) unmount(); tick(); });\n"
+}
