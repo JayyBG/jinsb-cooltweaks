@@ -1,0 +1,16 @@
+{
+ "name": "Cool Tweaks",
+ "description": "A small source for jinsb. Starts with VideoLockscreen - a looping video behind the lock screen.",
+ "packages": [
+  {
+   "id": "com.34306.videolockscreen",
+   "name": "VideoLockscreen",
+   "version": "1.0",
+   "author": "you, with Claude",
+   "description": "Plays a looping video behind the lock screen. Put an .mp4 or .mov in the jinsb folder in Files.",
+   "section": "Lock Screen",
+   "file": "packages/com.34306.videolockscreen-1.0.json",
+   "sha256": "855682db42d7fc6540f0142de1f166c1fd34a20da4b10e492aad7625e6b076dc"
+  }
+ ]
+}

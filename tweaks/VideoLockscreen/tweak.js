@@ -1,0 +1,138 @@
+// VideoLockscreen - a looping video behind the lock screen (and/or the home screen).
+//
+// How it works: the script builds an AVQueuePlayer with an AVPlayerLooper and puts its AVPlayerLayer at the
+// back of SpringBoard's wallpaper view, with an optional dark overlay on top. A 1 s timer follows the lock
+// state and the settings: it mounts the video on the right wallpaper, plays or pauses it, and re-attaches it
+// if iOS rebuilt the wallpaper (rotation, a second display, waking the screen).
+//
+// Everything is guarded: if AVFoundation is not available in SpringBoard, or the file or a wallpaper view is
+// missing, the tweak logs one line and does nothing rather than crash. Run the probe in the tweak's notes
+// (README) to confirm the class names on your iOS build, then adjust the lists below if needed.
+
+// --- what to look for (first match that is on screen and full-size wins) -------------------------------------
+const LOCK_HOSTS = ["CSCoverSheetView", "PRUIPosterView", "PRUIWallpaperView", "SBFWallpaperView",
+                    "SBFStaticWallpaperView", "CSBackgroundView", "SBWallpaperView"];
+const HOME_HOSTS = ["SBWallpaperView", "SBFWallpaperView", "SBHomeScreenWallpaperView", "SBFStaticWallpaperView"];
+const LOCK_MANAGERS = ["SBLockScreenManager", "SBLockStateAggregator"];      // -isUILocked / -lockState
+const DIRS = ["/var/mobile/Media/jinsb/", "/var/mobile/Media/Downloads/", "/var/mobile/Media/", "/var/mobile/"];
+const GRAVITY = { Fill: "resizeAspectFill", Fit: "resizeAspect", Stretch: "resize" };
+
+// --- state ---------------------------------------------------------------------------------------------------
+let player = null, looper = null, videoLayer = null, dimView = null;   // SpringBoard objects we hold on to
+let builtFor = null;           // the file path the current player was built from
+let host = null;               // the wallpaper view the video is mounted in right now
+let on = true;
+
+// --- small helpers -------------------------------------------------------------------------------------------
+function screenSize() { const b = cls("UIScreen").mainScreen().bounds(); return [b[2], b[3]]; }
+
+function fullSize(view) {       // a wallpaper view fills (about) the screen
+  try { const b = view.bounds(), s = screenSize(); return b[2] >= s[0] - 1 && b[3] >= s[1] - 1; } catch (e) { return false; }
+}
+
+function firstHost(names) {
+  for (const name of names) { if (!cls(name)) continue; for (const v of views(name)) if (fullSize(v)) return v; }
+  return null;
+}
+
+function locked() {
+  for (const name of LOCK_MANAGERS) {
+    const c = cls(name); if (!c) continue;
+    try {
+      const mgr = c.sharedInstance ? c.sharedInstance() : c.sharedInstance;
+      if (mgr && mgr.isUILocked) return !!mgr.isUILocked();
+      if (mgr && mgr.lockState) return mgr.lockState() >= 2;     // SBLockStateAggregator: 2+ == locked
+    } catch (e) {}
+  }
+  return false;       // can't tell -> treat as unlocked
+}
+
+function findFile() {
+  const name = String(pref("file") || "lockscreen.mp4");
+  if (name[0] === "/") return name;                              // an absolute path is used as given
+  const fm = cls("NSFileManager").defaultManager();
+  for (const dir of DIRS) { const p = dir + name; try { if (fm.fileExistsAtPath_(p)) return p; } catch (e) {} }
+  return null;
+}
+
+// --- build / tear down the player ----------------------------------------------------------------------------
+function build() {
+  const path = findFile();
+  if (!path) { log("VideoLockscreen: no video found (looked for", String(pref("file")), "in", DIRS.join(", ") + ")"); return false; }
+  if (player && builtFor === path) return true;                 // already built from this file
+  teardown();
+  if (!cls("AVQueuePlayer") || !cls("AVPlayerLooper") || !cls("AVPlayerLayer")) {
+    log("VideoLockscreen: AVFoundation is not available in SpringBoard - cannot play video"); return false;
+  }
+  const url = cls("NSURL").fileURLWithPath_(path);
+  const item = cls("AVPlayerItem").playerItemWithURL_(url);
+  player = cls("AVQueuePlayer").alloc().init();
+  looper = cls("AVPlayerLooper").alloc().initWithPlayer_templateItem_(player, item);   // kept so looping stays alive
+  videoLayer = cls("AVPlayerLayer").alloc().init();
+  videoLayer.setPlayer_(player);
+  videoLayer.setHidden_(true);
+  whenGone(videoLayer, "setHidden:", 1);                        // if the app goes away, iOS hides our layer
+  builtFor = path;
+  log("VideoLockscreen: ready from", path);
+  return true;
+}
+
+function teardown() {
+  try { if (player) player.pause(); } catch (e) {}
+  try { if (videoLayer) videoLayer.removeFromSuperlayer(); } catch (e) {}
+  try { if (dimView) dimView.removeFromSuperview(); } catch (e) {}
+  player = looper = videoLayer = dimView = null; builtFor = null; host = null;
+}
+
+// --- mount the video in a wallpaper view and keep it there ---------------------------------------------------
+function dim() {
+  if (!dimView) {
+    dimView = cls("UIView").alloc().init();
+    dimView.setUserInteractionEnabled_(false);
+    dimView.setBackgroundColor_(cls("UIColor").blackColor());
+    whenGone(dimView, "setHidden:", 1);
+  }
+  return dimView;
+}
+
+function mount(target) {
+  if (!target) return;
+  const b = target.bounds(), frame = [0, 0, b[2], b[3]];
+  // video layer at the very back of the wallpaper view
+  if (videoLayer.superlayer() !== target.layer()) target.layer().insertSublayer_atIndex_(videoLayer, 0);
+  videoLayer.setFrame_(frame);
+  videoLayer.setVideoGravity_(GRAVITY[String(pref("fill"))] || "resizeAspectFill");
+  videoLayer.setHidden_(false);
+  // dark overlay just above the video (a subview, so it stays below the clock and widgets)
+  const d = Number(pref("dim")) / 100;
+  if (d > 0) { const v = dim(); if (v.superview() !== target) target.insertSubview_atIndex_(v, 0); v.setFrame_(frame); v.setAlpha_(d); v.setHidden_(false); }
+  else if (dimView) dimView.setHidden_(true);
+  try { player.setMuted_(!pref("sound")); } catch (e) {}
+  player.play();
+  host = target;
+}
+
+function unmount() {
+  try { if (player) player.pause(); } catch (e) {}
+  try { if (videoLayer) videoLayer.setHidden_(true); } catch (e) {}
+  try { if (dimView) dimView.setHidden_(true); } catch (e) {}
+  host = null;
+}
+
+// --- the tick: decide where the video should be and keep it there --------------------------------------------
+function tick() {
+  if (!on) { unmount(); return; }
+  if (!build()) return;
+  const where = String(pref("where") || "Lock screen"), isLocked = locked();
+  const wantLock = isLocked && (where === "Lock screen" || where === "Both");
+  const wantHome = !isLocked && (where === "Home screen" || where === "Both");
+  let target = null;
+  if (wantLock) target = firstHost(LOCK_HOSTS);
+  else if (wantHome) target = firstHost(HOME_HOSTS);
+  if (target) mount(target); else unmount();
+}
+
+tick();
+every(1, tick);
+onPrefs(() => { if (builtFor && findFile() !== builtFor) teardown(); tick(); });   // rebuild if the file changed
+onSwitch(state => { on = state; if (!on) unmount(); tick(); });
