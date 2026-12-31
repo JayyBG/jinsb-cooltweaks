@@ -1,7 +1,7 @@
 {
   "id": "com.34306.videolockscreen",
   "name": "VideoLockscreen",
-  "version": "1.5",
+  "version": "1.6",
   "author": "you, with Claude",
   "section": "Lock Screen",
   "description": "Plays a looping video behind the lock screen. Put an .mp4 or .mov in the jinsb folder in Files.",
