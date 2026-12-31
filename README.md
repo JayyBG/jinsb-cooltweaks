@@ -1,4 +1,4 @@
-# Cool Tweaks — a source for [jinsb](https://github.com/34306/jinsb)
+# jxyytf's Repo — a source for [jinsb](https://github.com/34306/jinsb)
 
 A hostable jinsb source. First tweak: **VideoLockscreen**, a looping video behind the lock screen.
 

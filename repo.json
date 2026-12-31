@@ -1,5 +1,5 @@
 {
- "name": "Cool Tweaks",
+ "name": "jxyytf's Repo",
  "description": "A small source for jinsb. Starts with VideoLockscreen - a looping video behind the lock screen.",
  "packages": [
   {
@@ -12,5 +12,6 @@
    "file": "packages/com.34306.videolockscreen-1.0.json",
    "sha256": "855682db42d7fc6540f0142de1f166c1fd34a20da4b10e492aad7625e6b076dc"
   }
- ]
+ ],
+ "icon": "icon.png"
 }
