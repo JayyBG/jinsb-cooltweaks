@@ -105,9 +105,10 @@ function build() {
   if (!cls("AVQueuePlayer") || !cls("AVPlayerLooper") || !cls("AVPlayerLayer")) { say("AVFoundation is not available in SpringBoard - cannot play video"); return false; }
   const item = cls("AVPlayerItem").playerItemWithURL_(cls("NSURL").fileURLWithPath_(path));
   player = cls("AVQueuePlayer").alloc().init();
-  // exact selector via .call(): the underscore->colon heuristic confirms with respondsToSelector:, which a freshly
-  // alloc'd (uninitialised) remote object answers NO, so initWithPlayer_templateItem_ would resolve wrongly.
-  looper = cls("AVPlayerLooper").alloc().call("initWithPlayer:templateItem:", player, item);
+  // Use the class factory: -initWithPlayer:templateItem: does not resolve on a raw alloc'd remote object
+  // (methodSignatureForSelector: returns nil). If the looper still fails, play once rather than abort.
+  try { looper = cls("AVPlayerLooper").call("playerLooperWithPlayer:templateItem:", player, item); }
+  catch (e) { looper = null; say("looper failed (" + e + ") - playing without a loop"); }
   videoLayer = cls("AVPlayerLayer").alloc().init();
   videoLayer.setPlayer_(player);
   videoLayer.setHidden_(true);

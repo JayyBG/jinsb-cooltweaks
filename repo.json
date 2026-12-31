@@ -5,12 +5,12 @@
   {
    "id": "com.34306.videolockscreen",
    "name": "VideoLockscreen",
-   "version": "1.4",
+   "version": "1.5",
    "author": "you, with Claude",
    "description": "Plays a looping video behind the lock screen. Put an .mp4 or .mov in the jinsb folder in Files.",
    "section": "Lock Screen",
-   "file": "packages/com.34306.videolockscreen-1.4.json",
-   "sha256": "c0b5980b13d985b508151b21a03f18cf9f94de317b07ebc57dcd9b6c3037c471",
+   "file": "packages/com.34306.videolockscreen-1.5.json",
+   "sha256": "62d23bf01de058282d25acdbe0473c84e4353e674073b381fe553737870ad14f",
    "icon": "icons/com.34306.videolockscreen.png"
   }
  ],
