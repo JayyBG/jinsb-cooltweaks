@@ -1,7 +1,7 @@
 {
   "id": "com.34306.videolockscreen",
   "name": "VideoLockscreen",
-  "version": "1.1",
+  "version": "1.2",
   "author": "you, with Claude",
   "section": "Lock Screen",
   "description": "Plays a looping video behind the lock screen. Put an .mp4 or .mov in the jinsb folder in Files.",
@@ -11,6 +11,6 @@
     { "key": "fill", "title": "Fit", "kind": "choice", "default": "Fill", "options": ["Fill", "Fit", "Stretch"] },
     { "key": "dim", "title": "Darken (%)", "kind": "slider", "default": 15, "min": 0, "max": 90, "step": 5 },
     { "key": "sound", "title": "Play sound", "kind": "switch", "default": false },
-    { "kind": "note", "title": "Pick from your gallery: in Photos, Share a video \u2192 Save to Files \u2192 On My iPhone \u2192 jinsb. Leave the field above blank and the newest video there is used. A short, small clip loops best." }
+    { "kind": "note", "title": "Pick from your gallery: in Photos, Share a video \u2192 Save to Files \u2192 On My iPhone \u2192 jinsb, named lockscreen.mov (or .mp4). Or type its exact name above. The clip is copied into place for SpringBoard; a short, small clip loops best." }
   ]
 }
