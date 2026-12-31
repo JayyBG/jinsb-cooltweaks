@@ -5,12 +5,12 @@
   {
    "id": "com.34306.lockhtml",
    "name": "LockHTML",
-   "version": "1.0",
+   "version": "1.1",
    "author": "jxyytf + Claude, after the classic LockHTML",
    "description": "A live web page or animated HTML behind your lock screen. Use the built-in animation, or point it at any URL (your own hosted page, a shader, a CodePen). Renders above the wallpaper, below the clock and notifications.",
    "section": "Lock Screen",
-   "file": "packages/com.34306.lockhtml-1.0.json",
-   "sha256": "3bd7e5fe29fa7deb38de6715efebb1b6e6d27ce417695fedeb73dff3f3701a53",
+   "file": "packages/com.34306.lockhtml-1.1.json",
+   "sha256": "d0b6eb8c6d513c213a9b7f2ef381d7d2696927c5fa0232a2f7e322facbaa19d9",
    "icon": "icons/com.34306.lockhtml.png"
   },
   {

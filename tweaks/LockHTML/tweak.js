@@ -13,8 +13,9 @@ const BG_RE = /Wallpaper|Poster|Background|Backdrop|Canvas/i;                 //
 const WEB_TAG = 934521;
 
 const DEFAULT_HTML =
-"<!doctype html><html><head><meta name=viewport content='width=device-width,initial-scale=1'>" +
-"<style>html,body{margin:0;height:100%;background:#05060a;overflow:hidden}canvas{display:block}</style></head>" +
+"<!doctype html><html><head><meta name=viewport content='width=device-width,initial-scale=1,viewport-fit=cover'>" +
+"<style>html,body{margin:0;padding:0;width:100%;height:100%;background:#05060a;overflow:hidden}" +
+"canvas{display:block;position:fixed;top:0;left:0;width:100%;height:100%}</style></head>" +
 "<body><canvas id=c></canvas><script>" +
 "var c=document.getElementById('c'),x=c.getContext('2d'),W,H,DPR=Math.min(2,window.devicePixelRatio||1);" +
 "function size(){W=c.width=innerWidth*DPR;H=c.height=innerHeight*DPR;}size();addEventListener('resize',size);" +
@@ -57,6 +58,13 @@ function locked() {
       if (mgr && mgr.isUILocked) return !!mgr.isUILocked();
       if (mgr && mgr.lockState) return mgr.lockState() >= 2; } catch (e) {} }
   return false;
+}
+// "Is the lock screen / cover sheet actually on screen" - the right signal to hide the backdrop once you reach home.
+function lockVisible() {
+  const c = cls("SBCoverSheetPresentationManager");
+  if (c) { try { const m = c.sharedInstance ? c.sharedInstance() : null;
+    if (m) { if (m.isVisible) return !!m.isVisible(); if (m.isPresented) return !!m.isPresented(); } } catch (e) {} }
+  return locked();
 }
 
 // --- WebKit ---------------------------------------------------------------------------------------------------
@@ -123,9 +131,9 @@ function teardown() { for (const web of webs) { try { web.removeFromSuperview();
 // --- tick ----------------------------------------------------------------------------------------------------
 function tick() {
   if (!on) { unmount(); return; }
-  const where = String(pref("where") || "Lock screen"), isLocked = locked();
-  if (isLocked && (where === "Lock screen" || where === "Both")) applyHosts(LOCK_HOSTS);
-  else if (!isLocked && (where === "Home screen" || where === "Both")) applyHosts(HOME_HOSTS);
+  const where = String(pref("where") || "Lock screen"), onLock = lockVisible();
+  if (onLock && (where === "Lock screen" || where === "Both")) applyHosts(LOCK_HOSTS);
+  else if (!onLock && (where === "Home screen" || where === "Both")) applyHosts(HOME_HOSTS);
   else unmount();
 }
 
