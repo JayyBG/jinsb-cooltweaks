@@ -105,7 +105,9 @@ function build() {
   if (!cls("AVQueuePlayer") || !cls("AVPlayerLooper") || !cls("AVPlayerLayer")) { say("AVFoundation is not available in SpringBoard - cannot play video"); return false; }
   const item = cls("AVPlayerItem").playerItemWithURL_(cls("NSURL").fileURLWithPath_(path));
   player = cls("AVQueuePlayer").alloc().init();
-  looper = cls("AVPlayerLooper").alloc().initWithPlayer_templateItem_(player, item);
+  // exact selector via .call(): the underscore->colon heuristic confirms with respondsToSelector:, which a freshly
+  // alloc'd (uninitialised) remote object answers NO, so initWithPlayer_templateItem_ would resolve wrongly.
+  looper = cls("AVPlayerLooper").alloc().call("initWithPlayer:templateItem:", player, item);
   videoLayer = cls("AVPlayerLayer").alloc().init();
   videoLayer.setPlayer_(player);
   videoLayer.setHidden_(true);
@@ -132,12 +134,12 @@ function dim() {
 function mount(target) {
   if (!target) return;
   const b = target.bounds(), frame = [0, 0, b[2], b[3]];
-  if (videoLayer.superlayer() !== target.layer()) target.layer().insertSublayer_atIndex_(videoLayer, 0);
+  if (videoLayer.superlayer() !== target.layer()) target.layer().call("insertSublayer:atIndex:", videoLayer, 0);
   videoLayer.setFrame_(frame);
   videoLayer.setVideoGravity_(GRAVITY[String(pref("fill"))] || "resizeAspectFill");
   videoLayer.setHidden_(false);
   const d = Number(pref("dim")) / 100;
-  if (d > 0) { const v = dim(); if (v.superview() !== target) target.insertSubview_atIndex_(v, 0); v.setFrame_(frame); v.setAlpha_(d); v.setHidden_(false); }
+  if (d > 0) { const v = dim(); if (v.superview() !== target) target.call("insertSubview:atIndex:", v, 0); v.setFrame_(frame); v.setAlpha_(d); v.setHidden_(false); }
   else if (dimView) dimView.setHidden_(true);
   try { player.setMuted_(!pref("sound")); } catch (e) {}
   player.play();
