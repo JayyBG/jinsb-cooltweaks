@@ -16,6 +16,7 @@ const HOME_HOSTS = ["SBWallpaperView", "SBFWallpaperView", "SBHomeScreenWallpape
 const LOCK_MANAGERS = ["SBLockScreenManager", "SBLockStateAggregator"];      // -isUILocked / -lockState
 const DIRS = ["/var/mobile/Media/jinsb/", "/var/mobile/Media/Downloads/", "/var/mobile/Media/", "/var/mobile/"];
 const GRAVITY = { Fill: "resizeAspectFill", Fit: "resizeAspect", Stretch: "resize" };
+const VIDEO_EXT = ["mp4", "mov", "m4v"];
 
 // --- state ---------------------------------------------------------------------------------------------------
 let player = null, looper = null, videoLayer = null, dimView = null;   // SpringBoard objects we hold on to
@@ -47,18 +48,47 @@ function locked() {
   return false;       // can't tell -> treat as unlocked
 }
 
+function isVideo(name) { const d = name.lastIndexOf("."); return d >= 0 && VIDEO_EXT.indexOf(name.slice(d + 1).toLowerCase()) >= 0; }
+
+function modTime(fm, path) {                                      // best-effort; 0 if the date can't be read
+  try {
+    const a = fm.attributesOfItemAtPath_error_(path, null); if (!a) return 0;
+    const d = a.objectForKey_ ? a.objectForKey_("NSFileModificationDate") : a["NSFileModificationDate"];
+    return d && d.timeIntervalSince1970 ? d.timeIntervalSince1970() : 0;
+  } catch (e) { return 0; }
+}
+
+function newestIn(fm, dir) {                                      // the most recently changed video in one folder
+  let names = null;
+  try { names = fm.contentsOfDirectoryAtPath_error_(dir, null); } catch (e) { return null; }
+  if (!names) return null;
+  const n = names.length !== undefined ? names.length : (names.count ? names.count() : 0);
+  let best = null, bestT = -1;
+  for (let i = 0; i < n; i++) {
+    const name = String(names[i] !== undefined ? names[i] : names.objectAtIndex_(i));
+    if (!isVideo(name)) continue;
+    const t = modTime(fm, dir + name);
+    if (t > bestT) { bestT = t; best = dir + name; }
+  }
+  return best;
+}
+
 function findFile() {
-  const name = String(pref("file") || "lockscreen.mp4");
-  if (name[0] === "/") return name;                              // an absolute path is used as given
   const fm = cls("NSFileManager").defaultManager();
-  for (const dir of DIRS) { const p = dir + name; try { if (fm.fileExistsAtPath_(p)) return p; } catch (e) {} }
+  const raw = String(pref("file") || "").replace(/^\s+|\s+$/g, "");
+  if (raw) {                                                     // an explicit name or absolute path still wins
+    if (raw[0] === "/") { try { return fm.fileExistsAtPath_(raw) ? raw : null; } catch (e) { return null; } }
+    for (const dir of DIRS) { const p = dir + raw; try { if (fm.fileExistsAtPath_(p)) return p; } catch (e) {} }
+    return null;
+  }
+  for (const dir of DIRS) { const v = newestIn(fm, dir); if (v) return v; }   // blank = newest video in the first folder that has one
   return null;
 }
 
 // --- build / tear down the player ----------------------------------------------------------------------------
 function build() {
   const path = findFile();
-  if (!path) { log("VideoLockscreen: no video found (looked for", String(pref("file")), "in", DIRS.join(", ") + ")"); return false; }
+  if (!path) { const want = String(pref("file") || "").replace(/^\s+|\s+$/g, ""); log("VideoLockscreen: no video found (" + (want ? "looked for '" + want + "'" : "no .mp4/.mov/.m4v") + " in " + DIRS.join(", ") + ")"); return false; }
   if (player && builtFor === path) return true;                 // already built from this file
   teardown();
   if (!cls("AVQueuePlayer") || !cls("AVPlayerLooper") || !cls("AVPlayerLayer")) {

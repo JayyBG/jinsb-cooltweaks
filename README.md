@@ -14,14 +14,29 @@ The app appends `repo.json` itself. (GitHub Pages works too if you enable it: `h
 
 ## VideoLockscreen — how to use
 
-1. Open **Files → On My iPhone → jinsb** and drop in a short clip named `lockscreen.mp4`
-   (or set another name / an absolute path in the tweak's settings).
-   - Keep it small and short — it loops. A 3–10 s 1080p H.264 clip is ideal.
-2. Install **VideoLockscreen** from the source, enable it in the **Tweaks** tab, then inject / respring.
-3. Settings: where to show it (lock / home / both), fit, darken %, and sound (off by default).
+Install **VideoLockscreen** from the source, enable it in the **Tweaks** tab, then inject / respring.
+Settings: which video, where to show it (lock / home / both), fit, darken %, and sound (off by default).
+Keep the clip small and short — it loops. A 3–10 s 1080p H.264 clip is ideal.
 
-A dropped file lands in the app's own folder. If SpringBoard cannot read that path on your setup,
-copy the clip to `/var/mobile/Media/jinsb/` instead — the tweak looks there first (see `DIRS` in `tweak.js`).
+### Pick a video from your gallery
+
+1. Open **Photos** and pick a video.
+2. **Share** → **Save to Files** → **On My iPhone → jinsb** → Save.
+3. In the tweak's settings leave **Video file** blank — the newest video in the folder is used automatically.
+   (Add a newer one anytime and it switches within a second. Or type an exact file name / absolute path to pin one.)
+
+**One-tap Shortcut (optional).** Make a Shortcut so it's two taps from the share sheet:
+
+- New Shortcut → add **Save File**.
+- In Save File: turn **Ask Where to Save** off, set the destination folder to **On My iPhone → jinsb**, turn **Overwrite If File Exists** on.
+- Tap the shortcut's ⓘ → **Show in Share Sheet**, accept **Media**.
+- Now in Photos: **Share → [your shortcut]** drops the chosen video straight into the jinsb folder.
+
+### If the video does not appear
+
+The clip has to sit where SpringBoard can read it. The jinsb Files folder usually works; if your build can't
+read it, copy the clip to `/var/mobile/Media/jinsb/` instead — the tweak looks there first (see `DIRS` in `tweak.js`).
+Supported types: `.mp4`, `.mov`, `.m4v`.
 
 ## If the video does not appear — the 30-second probe
 

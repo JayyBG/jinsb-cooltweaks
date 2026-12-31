@@ -6,11 +6,11 @@
   "section": "Lock Screen",
   "description": "Plays a looping video behind the lock screen. Put an .mp4 or .mov in the jinsb folder in Files.",
   "prefs": [
-    { "key": "file", "title": "Video file name", "kind": "text", "default": "lockscreen.mp4" },
+    { "key": "file", "title": "Video file (blank = newest in the folder)", "kind": "text", "default": "" },
     { "key": "where", "title": "Show it on", "kind": "choice", "default": "Lock screen", "options": ["Lock screen", "Home screen", "Both"] },
     { "key": "fill", "title": "Fit", "kind": "choice", "default": "Fill", "options": ["Fill", "Fit", "Stretch"] },
     { "key": "dim", "title": "Darken (%)", "kind": "slider", "default": 15, "min": 0, "max": 90, "step": 5 },
     { "key": "sound", "title": "Play sound", "kind": "switch", "default": false },
-    { "kind": "note", "title": "The video is read from On My iPhone \u2192 jinsb (the app's folder in Files). A short, small clip loops best. If nothing shows, run the probe from the tweak's notes to confirm the class names on your iOS." }
+    { "kind": "note", "title": "Pick from your gallery: in Photos, Share a video \u2192 Save to Files \u2192 On My iPhone \u2192 jinsb. Leave the field above blank and the newest video there is used. A short, small clip loops best." }
   ]
 }

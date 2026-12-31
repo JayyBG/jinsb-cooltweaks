@@ -10,7 +10,7 @@
    "description": "Plays a looping video behind the lock screen. Put an .mp4 or .mov in the jinsb folder in Files.",
    "section": "Lock Screen",
    "file": "packages/com.34306.videolockscreen-1.0.json",
-   "sha256": "855682db42d7fc6540f0142de1f166c1fd34a20da4b10e492aad7625e6b076dc",
+   "sha256": "cc480b8848f26d6e62d0b443159ea1256f76315311a138af76ebe0002d23e735",
    "icon": "icons/com.34306.videolockscreen.png"
   }
  ],
