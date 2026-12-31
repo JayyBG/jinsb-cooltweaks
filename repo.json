@@ -3,6 +3,17 @@
  "description": "A small source for jinsb. Starts with VideoLockscreen - a looping video behind the lock screen.",
  "packages": [
   {
+   "id": "com.34306.lockhtml",
+   "name": "LockHTML",
+   "version": "1.0",
+   "author": "jxyytf + Claude, after the classic LockHTML",
+   "description": "A live web page or animated HTML behind your lock screen. Use the built-in animation, or point it at any URL (your own hosted page, a shader, a CodePen). Renders above the wallpaper, below the clock and notifications.",
+   "section": "Lock Screen",
+   "file": "packages/com.34306.lockhtml-1.0.json",
+   "sha256": "3bd7e5fe29fa7deb38de6715efebb1b6e6d27ce417695fedeb73dff3f3701a53",
+   "icon": "icons/com.34306.lockhtml.png"
+  },
+  {
    "id": "com.34306.videolockscreen",
    "name": "VideoLockscreen",
    "version": "1.7",

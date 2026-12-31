@@ -1,0 +1,16 @@
+{
+  "id": "com.34306.lockhtml",
+  "name": "LockHTML",
+  "version": "1.0",
+  "author": "jxyytf + Claude, after the classic LockHTML",
+  "section": "Lock Screen",
+  "icon": "icon.png",
+  "description": "A live web page or animated HTML behind your lock screen. Use the built-in animation, or point it at any URL (your own hosted page, a shader, a CodePen). Renders above the wallpaper, below the clock and notifications.",
+  "prefs": [
+    { "key": "source", "title": "Show", "kind": "choice", "default": "Built-in animation", "options": ["Built-in animation", "Web page (URL)"] },
+    { "key": "url", "title": "Web page URL (for \u201cWeb page\u201d)", "kind": "text", "default": "" },
+    { "key": "where", "title": "Where", "kind": "choice", "default": "Lock screen", "options": ["Lock screen", "Home screen", "Both"] },
+    { "key": "touch", "title": "Let it receive touches", "kind": "switch", "default": false },
+    { "key": "note", "kind": "note", "title": "Pick \u201cWeb page (URL)\u201d and paste any link to use your own HTML (host it on GitHub Pages, Neocities, etc.). Leave touches off so swipe-up to unlock keeps working." }
+  ]
+}
