@@ -1,169 +1,184 @@
 // VideoLockscreen - a looping video behind the lock screen (and/or the home screen).
 //
-// Files: the tweak runs in the jinsb app and reads the clip from the app's own Documents (On My iPhone -> jinsb),
-// then has SpringBoard copy the bytes to /var/mobile/Media (which it can read) and plays from there.
-// Display: on the iPhone Duo the lock screen is ONE tall CSCoverSheetView spanning both display segments. The
-// system paints an opaque poster over the top segment, so a sublayer at the back only shows on the bottom segment.
-// Fix: host the video in a UIView SUBVIEW inserted just above the wallpaper/background subviews - subviews always
-// render above a view's own sublayers, so this clears the poster, yet it stays below the clock/notifications.
+// The video is a view at the very back of the cover sheet (CSCoverSheetView). The stock wallpaper is not in that view
+// but behind it, so the video covers the wallpaper and stays under the clock, the buttons and the notifications.
+//  - It is a child of the cover sheet and is never shown or hidden by a timer: it moves with the cover sheet. The
+//    timer only plays and pauses it.
+//  - The cover sheet is TWO screens tall (440x1912 on a 440x956 screen); only the upper half is the lock screen. The
+//    video is one screen tall.
+//  - The gravity names are AVFoundation's. The layer ignores others (CALayer's "resizeAspectFill") and falls back to
+//    "fit"; in a view of two screens that showed the video on the lower part of the lock screen only.
 //
-// Everything is guarded and logged (throttled): a missing class, an unwritable cache or no host view logs one line.
+// The clip: this script reads it from the app's Documents (On My iPhone -> jinsb), which SpringBoard cannot, and
+// SpringBoard writes a copy it can play to /var/mobile/Media.
 
-const LOCK_HOSTS = ["CSCoverSheetView", "PRUIPosterView", "PRUIWallpaperView", "SBFWallpaperView",
-                    "SBFStaticWallpaperView", "CSBackgroundView", "SBWallpaperView"];
-const HOME_HOSTS = ["SBWallpaperView", "SBFWallpaperView", "SBHomeScreenWallpaperView", "SBFStaticWallpaperView"];
-const LOCK_MANAGERS = ["SBLockScreenManager", "SBLockStateAggregator"];
+const TAG = 934511;
+const HOME_VIEWS = ["SBWallpaperView", "SBFWallpaperView", "SBHomeScreenWallpaperView", "SBFStaticWallpaperView"];
 const DIRS = ["/var/mobile/Media/jinsb/", "/var/mobile/Media/Downloads/", "/var/mobile/Media/", "/var/mobile/"];
-const GRAVITY = { Fill: "resizeAspectFill", Fit: "resizeAspect", Stretch: "resize" };
-const VIDEO_EXT = ["mp4", "mov", "m4v"];
-const CACHE = "/var/mobile/Media/jinsb_videolockscreen.mov";
-const DEFAULT_NAMES = ["lockscreen.mov", "lockscreen.MOV", "lockscreen.mp4", "lockscreen.MP4", "lockscreen.m4v", "lockscreen"];
-const BG_RE = /Wallpaper|Poster|Background|Backdrop|Canvas/i;                 // subviews we want the video to sit above
-const VIDEO_TAG = 934511, DIM_TAG = 934512;
+const CACHE_NAME = "jinsb_videolockscreen.mov", CACHE = "/var/mobile/Media/" + CACHE_NAME;
+const NAMES = ["lockscreen.mov", "lockscreen.MOV", "lockscreen.mp4", "lockscreen.MP4", "lockscreen.m4v", "lockscreen"];
+const GRAVITY = { Fill: "AVLayerVideoGravityResizeAspectFill", Fit: "AVLayerVideoGravityResizeAspect", Stretch: "AVLayerVideoGravityResize" };
 
-let player = null, looper = null, builtFor = null, on = true, lastSaid = "", dumped = false;
-let vhosts = [], dims = [];                                      // our video-host UIViews and dim views
+let on = true, turns = 0;
+let player = null, looper = null, clipKey = "";                 // (the looper has to be kept, or the video ends after one round)
+const shown = { lock: null, home: null };                       // { box, layer, dim } in each place
+const said = {};
 
-function say(msg) { if (msg !== lastSaid) { lastSaid = msg; log("VideoLockscreen:", msg); } }
-function arrLen(a) { return a ? (a.length !== undefined ? a.length : (a.count ? a.count() : 0)) : 0; }
-function arrAt(a, i) { return a[i] !== undefined ? a[i] : a.objectAtIndex_(i); }
-
-// --- geometry / lock state -----------------------------------------------------------------------------------
+function say(key, msg) { if (said[key] !== msg) { said[key] = msg; log("VideoLockscreen:", msg); } }
+function trim(s) { return String(s || "").replace(/^\s+|\s+$/g, ""); }
 function screenSize() { const b = cls("UIScreen").mainScreen().bounds(); return [b[2], b[3]]; }
-function fullSize(view) { try { const b = view.bounds(), s = screenSize(); return b[2] >= s[0] - 1 && b[3] >= s[1] - 1; } catch (e) { return false; } }
-function hostsFor(names) {
-  for (const name of names) { if (!cls(name)) continue;
-    const found = []; for (const v of views(name)) if (fullSize(v)) found.push(v);
-    if (found.length) return found; }
-  return [];
-}
-function locked() {
-  for (const name of LOCK_MANAGERS) { const c = cls(name); if (!c) continue;
-    try { const mgr = c.sharedInstance ? c.sharedInstance() : c.sharedInstance;
-      if (mgr && mgr.isUILocked) return !!mgr.isUILocked();
-      if (mgr && mgr.lockState) return mgr.lockState() >= 2; } catch (e) {} }
-  return false;
+function wanted(place) {
+  const where = String(pref("where") || "Lock screen");
+  return on && (where === "Both" || where === (place === "lock" ? "Lock screen" : "Home screen"));
 }
 
-// --- finding / preparing the file ----------------------------------------------------------------------------
-function isVideo(name) { const d = name.lastIndexOf("."); return d >= 0 && VIDEO_EXT.indexOf(name.slice(d + 1).toLowerCase()) >= 0; }
-function modTime(fm, path) {
-  try { const a = fm.attributesOfItemAtPath_error_(path, null); if (!a) return 0;
-    const d = a.objectForKey_ ? a.objectForKey_("NSFileModificationDate") : a["NSFileModificationDate"];
-    return d && d.timeIntervalSince1970 ? d.timeIntervalSince1970() : 0; } catch (e) { return 0; }
-}
-function newestIn(fm, dir) {
-  let names = null; try { names = fm.contentsOfDirectoryAtPath_error_(dir, null); } catch (e) { return null; }
-  if (!names) return null; const n = arrLen(names); let best = null, bestT = -1;
-  for (let i = 0; i < n; i++) { const name = String(arrAt(names, i));
-    if (!isVideo(name) || name === "jinsb_videolockscreen.mov") continue;
-    const t = modTime(fm, dir + name); if (t > bestT) { bestT = t; best = dir + name; } }
+// --- the clip ------------------------------------------------------------------------------------------------
+function files() { return cls("NSFileManager").defaultManager(); }
+function info(path) { try { return files().attributesOfItemAtPath_error_(path, null) || {}; } catch (e) { return {}; } }
+function sizeOf(path) { return Number(info(path).NSFileSize) || 0; }
+function newestIn(dir) {
+  let best = null, bestTime = -1, names = null;
+  try { names = files().contentsOfDirectoryAtPath_error_(dir, null); } catch (e) {}
+  for (const name of names || []) {
+    if (!/\.(mp4|mov|m4v)$/i.test(name) || name === CACHE_NAME) continue;
+    const d = info(dir + name).NSFileModificationDate, time = d ? d.timeIntervalSince1970() : 0;
+    if (time > bestTime) { bestTime = time; best = dir + name; }
+  }
   return best;
 }
-function appDocs() { try { const p = __send("~/Documents", "stringByExpandingTildeInPath", []); return (p && String(p)[0] === "/") ? String(p) + "/" : null; } catch (e) { return null; } }
-function candidateNames() {
-  const raw = String(pref("file") || "").replace(/^\s+|\s+$/g, "");
-  const list = []; if (raw && raw[0] !== "/") list.push(raw);
-  for (const n of DEFAULT_NAMES) if (list.indexOf(n) < 0) list.push(n);
-  return list;
+function fromFilesApp(name) {
+  // a string is a local NSString here, so "~" is this app's own folder
+  const docs = String(__send("~/Documents", "stringByExpandingTildeInPath", []) || "");
+  if (docs[0] !== "/") return null;
+  for (const n of (name ? [name] : []).concat(NAMES)) {
+    let data = null, size = 0;
+    try { data = cls("NSData").dataWithContentsOfFile_(docs + "/" + n); size = data ? data.length() : 0; } catch (e) {}
+    if (!size) continue;
+    if (sizeOf(CACHE) !== size) {
+      if (!files().call("createFileAtPath:contents:attributes:", CACHE, data, null)) { say("clip", "SpringBoard could not write " + CACHE); return null; }
+      say("clip", "copied '" + n + "' (" + size + " bytes) from Files");
+    }
+    return { path: CACHE, size };
+  }
+  return null;
 }
-function copyFromAppDocs() {
-  const docs = appDocs(); if (!docs) return null;
-  let data = null, used = null;
-  for (const n of candidateNames()) { try { const d = cls("NSData").dataWithContentsOfFile_(docs + n); if (d && d.length && d.length() > 0) { data = d; used = n; break; } } catch (e) {} }
-  if (!data) return null;
-  const fm = cls("NSFileManager").defaultManager();
-  let ok = false; try { ok = fm.createFileAtPath_contents_attributes_(CACHE, data, null); } catch (e) { say("SpringBoard could not write the cache: " + e); return null; }
-  if (!ok) { say("SpringBoard could not write " + CACHE); return null; }
-  say("copied '" + used + "' (" + data.length() + " bytes) from Files to " + CACHE);
-  return CACHE;
-}
-function resolvePlayable() {
-  const fm = cls("NSFileManager").defaultManager();
-  const raw = String(pref("file") || "").replace(/^\s+|\s+$/g, "");
-  if (raw && raw[0] === "/") { try { return fm.fileExistsAtPath_(raw) ? raw : null; } catch (e) { return null; } }
-  for (const dir of DIRS) { if (raw) { const p = dir + raw; try { if (fm.fileExistsAtPath_(p)) return p; } catch (e) {} } else { const v = newestIn(fm, dir); if (v) return v; } }
-  try { if (fm.fileExistsAtPath_(CACHE)) return CACHE; } catch (e) {}
-  return copyFromAppDocs();
+function findClip() {
+  const name = trim(pref("file"));
+  if (name[0] === "/") return files().fileExistsAtPath_(name) ? { path: name, size: sizeOf(name) } : null;
+  const mine = fromFilesApp(name); if (mine) return mine;       // first, so that a clip replaced in Files is noticed
+  for (const dir of DIRS) {
+    const p = name ? (files().fileExistsAtPath_(dir + name) ? dir + name : null) : newestIn(dir);
+    if (p) return { path: p, size: sizeOf(p) };
+  }
+  return files().fileExistsAtPath_(CACHE) ? { path: CACHE, size: sizeOf(CACHE) } : null;
 }
 
-// --- build / tear down the player ----------------------------------------------------------------------------
-function build() {
-  const path = resolvePlayable();
-  if (!path) { say("no video found - put a clip named lockscreen.mov in On My iPhone \u2192 jinsb (Files), or set its name in the settings"); return false; }
-  if (player && builtFor === path) return true;
-  teardown();
-  if (!cls("AVQueuePlayer") || !cls("AVPlayerLayer")) { say("AVFoundation is not available in SpringBoard - cannot play video"); return false; }
-  const item = cls("AVPlayerItem").playerItemWithURL_(cls("NSURL").fileURLWithPath_(path));
-  player = cls("AVQueuePlayer").alloc().init();
+// --- the player ----------------------------------------------------------------------------------------------
+function prepare() {                                            // a player for the clip of the settings; the same one while the clip is the same
+  const clip = findClip();
+  if (!clip) { clear(); say("clip", "no video found - save one as lockscreen.mov in Files > On My iPhone > jinsb, or set its name in the settings"); return false; }
+  const key = clip.path + " " + clip.size;
+  if (player && key === clipKey) return true;
+  clear();
+  if (!cls("AVQueuePlayer") || !cls("AVPlayerLayer")) { say("clip", "AVFoundation is not available in SpringBoard"); return false; }
+  const item = cls("AVPlayerItem").playerItemWithURL_(cls("NSURL").fileURLWithPath_(clip.path));
+  player = cls("AVQueuePlayer").alloc().init(); clipKey = key;
+  player.setMuted_(!pref("sound"));
+  try { player.setPreventsDisplaySleepDuringVideoPlayback_(false); } catch (e) {}       // the lock screen still goes dark by itself
+  whenGone(player, "pause", 0);
   try { looper = cls("AVPlayerLooper").call("playerLooperWithPlayer:templateItem:", player, item); }
-  catch (e) { looper = null; say("looper failed (" + e + ") - playing without a loop"); }
-  builtFor = path; say("ready from " + path);
+  catch (e) { looper = null; player.call("insertItem:afterItem:", item, null); say("loop", "no loop (" + e + "): the video plays once"); }
+  say("ready", "ready: " + clip.path + ", " + clip.size + " bytes");
   return true;
 }
-function teardown() {
-  try { if (player) player.pause(); } catch (e) {}
-  for (const v of vhosts) { try { v.removeFromSuperview(); } catch (e) {} }
-  for (const v of dims) { try { v.removeFromSuperview(); } catch (e) {} }
-  vhosts = []; dims = []; player = looper = null; builtFor = null;
+function clear() {
+  remove("lock"); remove("home");
+  if (player) try { player.pause(); } catch (e) {}
+  player = looper = null; clipKey = "";
 }
-
-// --- mounting: a video-host subview above the wallpaper ------------------------------------------------------
-function bgInsertIndex(host) {                                   // index just above the last background-ish subview
-  const subs = host.subviews(), n = arrLen(subs); let idx = n > 0 ? 1 : 0, dump = [];
-  for (let i = 0; i < n; i++) { try { const v = arrAt(subs, i), c = String(v.class()); dump.push(i + ":" + c); if (BG_RE.test(c)) idx = i + 1; } catch (e) {} }
-  if (!dumped) { dumped = true; log("VideoLockscreen:", String(host.class()), "subviews [" + dump.join(", ") + "] -> insert at", idx); }
-  return idx;
+function lockShowing() {
+  try { const m = cls("SBCoverSheetPresentationManager").sharedInstance(); if (m.respondsToSelector_("isVisible")) return !!m.isVisible(); } catch (e) {}
+  try { return !!cls("SBLockScreenManager").sharedInstance().isUILocked(); } catch (e) { return true; }
 }
-function videoLayerOf(vh) { const s = vh.layer().sublayers(); return arrLen(s) ? arrAt(s, 0) : null; }
-function ensureVideoHost(host) {                                // reuse our video-host subview on a host, else add
-  const subs = host.subviews(), n = arrLen(subs);
-  for (let i = 0; i < n; i++) { try { const v = arrAt(subs, i); if (v.tag && v.tag() === VIDEO_TAG) return v; } catch (e) {} }
-  const vh = cls("UIView").alloc().init(); vh.setTag_(VIDEO_TAG); vh.setUserInteractionEnabled_(false);
-  const l = cls("AVPlayerLayer").alloc().init(); l.setPlayer_(player); vh.layer().addSublayer_(l);
-  whenGone(vh, "setHidden:", 1);
-  host.call("insertSubview:atIndex:", vh, bgInsertIndex(host)); vhosts.push(vh); return vh;
-}
-function ensureDimOn(parent) {                                  // a dim overlay above the video, inside the host
-  const subs = parent.subviews(), n = arrLen(subs);
-  for (let i = 0; i < n; i++) { try { const v = arrAt(subs, i); if (v.tag && v.tag() === DIM_TAG) return v; } catch (e) {} }
-  const v = cls("UIView").alloc().init(); v.setTag_(DIM_TAG); v.setUserInteractionEnabled_(false);
-  v.setBackgroundColor_(cls("UIColor").blackColor()); whenGone(v, "setHidden:", 1);
-  parent.addSubview_(v); dims.push(v); return v;
-}
-function applyHosts(names) {
-  const hosts = hostsFor(names);
-  if (!hosts.length) { say("no wallpaper view found yet"); unmount(); return; }
-  const g = GRAVITY[String(pref("fill"))] || "resizeAspectFill", d = Number(pref("dim")) / 100, desc = [];
-  for (const h of hosts) {
-    const b = h.bounds(), frame = [0, 0, b[2], b[3]];
-    const vh = ensureVideoHost(h); vh.setFrame_(frame); vh.setHidden_(false);
-    const l = videoLayerOf(vh); if (l) { l.setFrame_(frame); l.setVideoGravity_(g); }
-    if (d > 0) { const dv = ensureDimOn(vh); dv.setFrame_(frame); dv.setAlpha_(d); dv.setHidden_(false); }
-    desc.push(String(h.class()) + " " + Math.round(b[2]) + "x" + Math.round(b[3]));
-  }
-  try { player.setMuted_(!pref("sound")); } catch (e) {}
+function playOrPause() {
+  if (!player) return;
+  const lock = lockShowing(), run = !!(lock ? shown.lock : shown.home);
+  cls("AVQueuePlayer").cancelPreviousPerformRequestsWithTarget_(player);
+  if (!run) { player.pause(); return; }
   player.play();
-  const s = screenSize();
-  say("playing on " + hosts.length + " view(s): " + desc.join(", ") + " | screen " + Math.round(s[0]) + "x" + Math.round(s[1]));
-}
-function unmount() {
-  try { if (player) player.pause(); } catch (e) {}
-  for (const v of vhosts) { try { v.setHidden_(true); } catch (e) {} }
+  // This timer rests while the display is off. SpringBoard then pauses the video itself, as nobody puts this off again.
+  player.call("performSelector:withObject:afterDelay:", "pause", null, 3);
 }
 
-// --- tick ----------------------------------------------------------------------------------------------------
-function tick() {
-  if (!on) { unmount(); return; }
-  if (!build()) return;
-  const where = String(pref("where") || "Lock screen"), isLocked = locked();
-  if (isLocked && (where === "Lock screen" || where === "Both")) applyHosts(LOCK_HOSTS);
-  else if (!isLocked && (where === "Home screen" || where === "Both")) applyHosts(HOME_HOSTS);
-  else unmount();
+// --- the view ------------------------------------------------------------------------------------------------
+function coverSheet() {
+  // Its controller knows it even while it is away. views() walks every window, so it is only the second choice.
+  try {
+    const m = cls("SBLockScreenManager").sharedInstance();
+    if (m && m.respondsToSelector_("coverSheetViewController")) {
+      const c = m.coverSheetViewController(), v = c ? c.viewIfLoaded() : null;
+      if (v && String(v.class()) === "CSCoverSheetView") return v;
+    }
+  } catch (e) {}
+  return views("CSCoverSheetView")[0] || null;
+}
+function homeWallpaper() {
+  for (const name of HOME_VIEWS) { if (!cls(name)) continue; const v = views(name)[0]; if (v) return v; }
+  return null;
+}
+function remove(place) {
+  const it = shown[place]; shown[place] = null;
+  if (it) try { it.box.removeFromSuperview(); } catch (e) {}
+}
+function style(it) {
+  it.layer.setVideoGravity_(GRAVITY[String(pref("fill"))] || GRAVITY.Fill);
+  it.dim.setAlpha_((Number(pref("dim")) || 0) / 100);
+}
+function attach(place) {
+  const host = place === "lock" ? coverSheet() : homeWallpaper();
+  if (!host) { say(place, "no " + place + " screen view found yet"); return; }
+  // what an earlier run of the app left in this view
+  for (let i = 0; i < 8; i++) { const old = host.viewWithTag_(TAG); if (!old) break; old.removeFromSuperview(); }
+
+  const s = screenSize(), frame = [0, 0, s[0], s[1]];
+  const box = cls("UIView").alloc().init(); box.setFrame_(frame); box.setTag_(TAG); box.setUserInteractionEnabled_(false);
+  const layer = cls("AVPlayerLayer").alloc().init(); layer.setPlayer_(player); layer.setFrame_(frame); box.layer().addSublayer_(layer);
+  const dim = cls("UIView").alloc().init(); dim.setFrame_(frame); dim.setBackgroundColor_(cls("UIColor").blackColor()); box.addSubview_(dim);
+  // the lower edge is round like the display's while it moves
+  try { box.layer().setCornerRadius_(cls("UIScreen").mainScreen()._displayCornerRadius()); } catch (e) {}
+  box.setClipsToBounds_(true);
+  const it = { box, layer, dim }; style(it);
+  whenGone(box, "setHidden:", 1);
+  if (place === "lock") host.call("insertSubview:atIndex:", box, 0); else host.addSubview_(box);
+  shown[place] = it;
+  const b = host.bounds();
+  say(place, place + " screen: video " + s.join("x") + " in " + String(host.class()) + " " + b[2] + "x" + b[3]);
 }
 
-log("VideoLockscreen: start on", device.model, "iOS", device.system, "| AVFoundation:", !!cls("AVQueuePlayer"), "| app folder:", appDocs());
-tick();
-every(1, tick);
-onPrefs(() => { const fm = cls("NSFileManager").defaultManager(); try { fm.removeItemAtPath_error_(CACHE, null); } catch (e) {} teardown(); tick(); });
-onSwitch(state => { on = state; if (!on) unmount(); tick(); });
+// --- keeping it there ----------------------------------------------------------------------------------------
+function update() {
+  if (!on || !(player || prepare())) return;
+  for (const place of ["lock", "home"]) {
+    try {
+      if (!wanted(place)) { remove(place); continue; }
+      if (shown[place] && shown[place].box.superview()) continue;
+      remove(place); attach(place);
+    } catch (e) { say(place, place + " screen failed: " + e); }
+  }
+}
+function turn() {
+  const missing = player && ["lock", "home"].some(p => wanted(p) && !shown[p]);
+  if (missing || ++turns % 5 === 0) update();
+  playOrPause();
+}
+
+log("VideoLockscreen 1.8: start on", device.model, "iOS", device.system);
+update(); playOrPause();
+every(1, turn);
+onPrefs(() => {
+  if (!on || !prepare()) return;                                // (a new player only if the clip is another one)
+  player.setMuted_(!pref("sound"));
+  for (const place of ["lock", "home"]) if (shown[place]) style(shown[place]);
+  update(); playOrPause();
+});
+onSwitch(state => { on = !!state; if (on) { update(); playOrPause(); } else clear(); });

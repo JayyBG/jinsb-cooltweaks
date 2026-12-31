@@ -1,8 +1,8 @@
 {
   "id": "com.34306.lockhtml",
-  "name": "LockHTML",
-  "version": "1.2",
-  "author": "jxyytf + Claude, after the classic LockHTML",
+  "name": "LockHTML Reborn",
+  "version": "1.3",
+  "author": "jxyytf",
   "section": "Lock Screen",
   "icon": "icon.png",
   "description": "A live web page or animated HTML behind your lock screen. Use the built-in animation, or point it at any URL (your own hosted page, a shader, a CodePen). Renders above the wallpaper, below the clock and notifications.",

@@ -1,12 +1,12 @@
 {
   "id": "com.34306.videolockscreen",
   "name": "VideoLockscreen",
-  "version": "1.7",
-  "author": "you, with Claude",
+  "version": "1.8",
+  "author": "jxyytf",
   "section": "Lock Screen",
-  "description": "Plays a looping video behind the lock screen. Put an .mp4 or .mov in the jinsb folder in Files.",
+  "description": "Plays a looping video behind the lock screen. Save a clip as lockscreen.mov or lockscreen.mp4 in the jinsb folder in Files.",
   "prefs": [
-    { "key": "file", "title": "Video file (blank = newest in the folder)", "kind": "text", "default": "" },
+    { "key": "file", "title": "Video file name (blank = lockscreen.mov or .mp4)", "kind": "text", "default": "" },
     { "key": "where", "title": "Show it on", "kind": "choice", "default": "Lock screen", "options": ["Lock screen", "Home screen", "Both"] },
     { "key": "fill", "title": "Fit", "kind": "choice", "default": "Fill", "options": ["Fill", "Fit", "Stretch"] },
     { "key": "dim", "title": "Darken (%)", "kind": "slider", "default": 15, "min": 0, "max": 90, "step": 5 },

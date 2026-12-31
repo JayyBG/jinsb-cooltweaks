@@ -1,4 +1,4 @@
-// LockHTML - a live web page / animated HTML behind the lock screen (and/or the home screen).
+// LockHTML Reborn - a live web page / animated HTML behind the lock screen (and/or the home screen).
 //
 // The page is a WKWebView at the very back of the cover sheet (CSCoverSheetView). The stock wallpaper is not in that
 // view but behind it, so the page covers the wallpaper and stays under the clock, the buttons and the notifications.
@@ -41,7 +41,7 @@ let on = true, turns = 0;
 const webs = { lock: null, home: null };                        // our web view in each place
 const said = {};
 
-function say(key, msg) { if (said[key] !== msg) { said[key] = msg; log("LockHTML:", msg); } }
+function say(key, msg) { if (said[key] !== msg) { said[key] = msg; log("LockHTML Reborn:", msg); } }
 function trim(s) { return String(s || "").replace(/^\s+|\s+$/g, ""); }
 function screenSize() { const b = cls("UIScreen").mainScreen().bounds(); return [b[2], b[3]]; }
 function wanted(place) {
@@ -127,7 +127,7 @@ function tick() {
 }
 function settled() { return ["lock", "home"].every(p => !wanted(p) || webs[p]); }
 
-log("LockHTML 1.2: start on", device.model, "iOS", device.system, "| WKWebView:", !!webClass());
+log("LockHTML Reborn 1.3: start on", device.model, "iOS", device.system, "| WKWebView:", !!webClass());
 tick();
 every(1, () => { if (!settled() || ++turns % 5 === 0) tick(); });
 onPrefs(() => { remove("lock"); remove("home"); tick(); });
