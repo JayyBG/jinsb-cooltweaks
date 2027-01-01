@@ -27,12 +27,12 @@
   {
    "id": "com.jxyytf.shortlook",
    "name": "ShortLook Reborn",
-   "version": "1.0",
+   "version": "1.1",
    "author": "jxyytf",
    "description": "Notifications light up your lock screen like on the Apple Watch: a large icon or the sender's photo, the name, and a glow in the app's colors.",
    "section": "Lock Screen",
-   "file": "https://github.com/JayyBG/jinsb-cooltweaks/releases/download/packages/com.jxyytf.shortlook-1.0.json",
-   "sha256": "346f37ffaf569e65adfc7c50ab801d8608b7b317e4bb113f3ac3b5ffd581f18d",
+   "file": "https://github.com/JayyBG/jinsb-cooltweaks/releases/download/packages/com.jxyytf.shortlook-1.1.json",
+   "sha256": "0e2867acac637904327158f9e140a53a9da1347e716a2642e4816828c1da20ac",
    "icon": "icons/com.jxyytf.shortlook.png"
   },
   {

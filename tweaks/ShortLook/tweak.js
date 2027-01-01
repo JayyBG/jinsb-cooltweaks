@@ -17,7 +17,6 @@ function safely(fn) { try { return fn(); } catch (e) { log("ShortLook Reborn: " 
 function color(h, alpha) { const c = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255); return cls("UIColor").colorWithRed_green_blue_alpha_(c[0], c[1], c[2], alpha === undefined ? 1 : alpha); }
 const light = () => cls("SBBacklightController").sharedInstanceForMainDisplay();
 const screenOn = () => !!light().screenIsOn();
-const off = () => { const k = cls("BLSBacklight"); return !k || Number(k.sharedBacklight().backlightState()) === 0; };      // really off, not just dimmed
 const manager = () => cls("SBLockScreenManager").sharedInstance();
 function lockScreen() { const c = manager().coverSheetViewController(), v = c ? c.viewIfLoaded() : null; return v && v.window() ? v : null; }
 
@@ -78,7 +77,7 @@ function fill(request) {
   ui.size = size; ui.at = [W / 2, top + size / 2];
   place(ui.disc, W / 2, top + size / 2, size, size); ui.image.setFrame_([0, 0, size, size]);
   if (ui.photo) ui.photo.removeFromSuperview(); ui.photo = portrait(request, said.sender, size); if (ui.photo) ui.disc.addSubview_(ui.photo);
-  ui.round = !!ui.photo || P("shape") !== "App icon"; ui.disc.layer().setCornerRadius_(ui.round ? size / 2 : 0);
+  ui.round = !!ui.photo || P("shape") === "Round like the watch"; ui.disc.layer().setCornerRadius_(ui.round ? size / 2 : 0);
   ui.badge.setImage_(ui.photo ? icon : null); place(ui.badge, W / 2 + size * 0.37, top + size * 0.87, size * 0.32, size * 0.32);
   const wideGlow = Math.min(size * 2.1, W * 0.62); place(ui.glow, W / 2, top + size / 2, wideGlow, wideGlow); ui.light.setFrame_([0, 0, wideGlow, wideGlow]); ui.light.layer().setCornerRadius_(wideGlow / 2);
   ui.title.setFrame_([36, y, wide, t]); y += t + 4; ui.app.setFrame_([36, y, wide, a]); if (a) y += a; ui.message.setFrame_([36, y + 14, wide, m]);
@@ -104,13 +103,14 @@ function icons(to, seconds) {                                 // the signal, Wi-
     if (!seconds) return; const a = cls("CABasicAnimation").animationWithKeyPath_("opacity"); a.setFromValue_(0); a.setToValue_(to); a.setDuration_(seconds); l.addAnimation_forKey_(a, "shortlook");
   });
 }
-function cover() {                                              // the background alone, while the screen is still off: otherwise the lock screen flashes up first
+function cover() {                                              // the background alone, while the screen is still off or dimmed: otherwise the lock screen and the message flash up first
   const host = lockScreen(), window = host && host.window(); if (!window) return;
   if (!ui) build();
-  const size = window.bounds(); turn++;
+  const size = window.bounds(), mine = ++turn;
   for (const v of [ui.glow, ui.disc, ui.badge, ui.title, ui.app, ui.message]) { still(v); v.layer().setOpacity_(0); }
   still(ui.box); still(ui.back); ui.box.setFrame_([0, 0, size[2], size[3]]); ui.back.setFrame_([0, 0, size[2], size[3]]);
   covered = true; icons(0, 1); host.addSubview_(ui.box); ui.box.setHidden_(false); cls("CATransaction").flush();
+  after(2, () => { if (covered && mine === turn) safely(end); });      // whatever happens, it never stays
 }
 function show(request) {
   const host = lockScreen(); if (!host) return;
@@ -166,25 +166,31 @@ function lit() {                                              // iOS lights up t
   const request = waiting; waiting = null;
   after(0.02, () => { if (!safely(() => { if (!request || !on || !manager().isUILocked()) return false; show(request); return true; }) && covered) safely(end); });
 }
+function dimmed() { const k = cls("BLSBacklight"); return !!k && Number(k.sharedBacklight().backlightState()) === 1; }       // the always-on display
+function inPocket(screen) { return !!screen.turnOnScreenForOutOfPocketEvent() || pocket !== null && !!cls("CMPocketStateManager")._sb_isScreenObscuredInPocketState_(pocket); }
 function wake(screen, request) {                                // iOS left the always-on display dimmed. In your pocket it stays dark: iOS decides that
-  const k = cls("BLSBacklight"), dimmed = k && Number(k.sharedBacklight().backlightState()) === 1;
-  if (waiting !== request || !P("wake") || !dimmed || screen.turnOnScreenForOutOfPocketEvent()) return;
-  if (pocket !== null && cls("CMPocketStateManager")._sb_isScreenObscuredInPocketState_(pocket)) return;
+  if (waiting !== request || !P("wake") || !dimmed() || inPocket(screen)) return;
   screen._turnOnScreen(); if (waiting === request) lit();
 }
 // iOS calls this for each notification that may light up the screen: not for silent ones, and not while a Focus holds them back.
+// Then it asks the pocket sensor (0.3 seconds at most). The always-on display would show the message in the meantime, so it is covered right away.
 hook("SBNCScreenController", "turnOnScreenForNotificationRequest:", (self, orig, request) => {
-  waiting = null;
-  if (on) safely(() => { const c = request.content(); if (!skipped(request, clean(c.header()) || clean(c.defaultHeader()))) waiting = request; });
+  let mine = false;
+  if (on) safely(() => { const c = request.content(); mine = !skipped(request, clean(c.header()) || clean(c.defaultHeader())); });
+  if (mine) waiting = request; else if (!covered) waiting = null;
+  if (mine && !showing && !covered) safely(() => { if (P("wake") && dimmed() && manager().isUILocked() && !inPocket(self)) cover(); });
   orig(request);
-  if (waiting) after(safely(() => cls("CMPocketStateManager").isPocketStateSupported()) ? 1.5 : 0.02, () => safely(() => wake(self, request)));
+  if (mine) after(safely(() => cls("CMPocketStateManager").isPocketStateSupported()) ? 0.6 : 0.02, () => { safely(() => wake(self, request)); if (waiting === request && covered) safely(end); });
 });
-// It first asks the pocket sensor, and calls this when the answer is there (or when you take the iPhone out of your pocket).
-hook("SBNCScreenController", "_turnOnScreen", (self, orig) => { const dark = !safely(screenOn); if (waiting && dark && !showing) safely(() => { if (on && off() && manager().isUILocked()) cover(); }); orig(); if (waiting) { if (dark || showing) lit(); else waiting = null; } });
+// The answer is there (or you take the iPhone out of your pocket): iOS lights up the screen.
+hook("SBNCScreenController", "_turnOnScreen", (self, orig) => {
+  const dark = !safely(screenOn); if (waiting && dark && !showing && !covered) safely(() => { if (on && manager().isUILocked()) cover(); });
+  orig(); if (waiting) { if (dark || showing || covered) lit(); else waiting = null; }
+});
 hook("SBNCScreenController", "pocketStateManager:didUpdateState:", (self, orig, source, state) => { orig(source, state); pocket = state; });
 hook("UIControl", "beginTrackingWithTouch:withEvent:", (self, orig) => { orig(); if (showing && ui && self.isEqual_(ui.box)) after(0.02, () => safely(leave)); });       // (no return: Apple's own answer is passed on)
 hook("SBLockScreenManager", "backlightController:didTransitionToBacklightState:source:", (self, orig, l, state, source) => { orig(l, state, source); if (showing && !l.screenIsOn()) after(0.02, () => safely(() => { if (!screenOn()) end(); })); });
 
 onPrefs(() => safely(() => { end(); ui = null; }));
 onSwitch(state => { on = !!state; waiting = null; safely(() => { end(); ui = null; }); });
-log("ShortLook Reborn 1.0: start on", device.model, "iOS", device.system);
+log("ShortLook Reborn 1.1: start on", device.model, "iOS", device.system);
