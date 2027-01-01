@@ -15,12 +15,12 @@
   {
    "id": "com.jxyytf.lastlooktest",
    "name": "LastLook Test",
-   "version": "0.1",
+   "version": "0.2",
    "author": "jxyytf",
    "description": "A test: lock your iPhone and the screen turns black, with only the time and the apps you missed something from. The idea is from LastLook by AnthoPak.",
    "section": "Tests",
-   "file": "packages/com.jxyytf.lastlooktest-0.1.json",
-   "sha256": "36dc14ec938db92fd709724cf78d78a76058bd852a25777337a2574016d9963d"
+   "file": "packages/com.jxyytf.lastlooktest-0.2.json",
+   "sha256": "f724136d2095a5767607daca21abd0a682b90a4567a3bb2640c978497525291c"
   }
  ]
 }
