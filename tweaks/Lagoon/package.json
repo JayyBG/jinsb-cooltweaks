@@ -1,11 +1,11 @@
 {
   "id": "com.jxyytf.lagoon",
   "name": "Lagoon",
-  "version": "1.0",
+  "version": "1.1",
   "author": "jxyytf",
   "section": "System",
   "icon": "icon.png",
-  "description": "Notifications grow out of the Dynamic Island, in Liquid Glass with the color of their app.",
+  "description": "Notifications grow out of the Dynamic Island, in Liquid Glass with the color of their app. Tap one to read all of it.",
   "prefs": [
     {
       "key": "background",
@@ -20,6 +20,12 @@
       ]
     },
     {
+      "key": "full",
+      "title": "Tap shows the full text",
+      "kind": "switch",
+      "default": true
+    },
+    {
       "key": "samples",
       "title": "Show examples",
       "kind": "switch",
@@ -27,7 +33,7 @@
     },
     {
       "kind": "note",
-      "title": "Examples: up to ten of your apps, one after another, so you can see their colors. They make no sound and nothing stays behind. Switch it off and on to see them again. On an iPhone without a Dynamic Island the banner only gets the color."
+      "title": "Full text: tap a notification that is cut off to read all of it. Tap the text again to open the app, tap the arrow to make it small, or swipe up to send it away. New notifications wait until you are done.\n\nExamples: up to ten of your apps, one after another, so you can see their colors. They make no sound and nothing stays behind. Switch it off and on to see them again.\n\nOn an iPhone without a Dynamic Island the banner only gets the color."
     }
   ]
 }

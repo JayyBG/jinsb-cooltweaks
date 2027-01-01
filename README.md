@@ -119,11 +119,15 @@ Removing the tweak leaves Location Services the way you last set it. Idea: Ahmed
 A notification that arrives while you use your iPhone grows out of the Dynamic Island, and goes back into it when it is done.
 It is made of Liquid Glass, with the color of the app at the top. Pictures and the Time Sensitive label fit inside.
 
+Is the text cut off? Tap the banner to read all of it. Tap the text again to open the app, tap the small arrow to make the
+banner small again, or swipe up to send it away. New notifications wait until you are done, except time-sensitive ones. After
+45 seconds the banner closes by itself. Turn off **Tap shows the full text** if you want a tap to open the app right away.
+
 Settings: the background (glass or solid, in the color of the app or in black), and **Show examples**, which shows up to ten of
 your apps one after another. The examples make no sound and nothing stays behind.
 
 Only the banner changes, not the lock screen or Notification Center. Without a Dynamic Island, and in landscape, the banner
-gets the color but does not move. Idea for the glass: peaceman_12 on X.
+gets the color but does not move. Idea for the glass: peaceman_12 on X. Idea for the full text: heyitspavy on X.
 
 ## LastLook Reborn
 

@@ -4,8 +4,9 @@
 
 // The measures of the real island when it is open (from a screenshot of it while music plays; the outline from iOS's own settings).
 const EDGE = 37 / 3, LINE = 5 / 3, PAD = 70 / 3, ICON = 56, GAP = 16, RIGHT = 28, ROW = 18;      // space around it, its outline, the space inside, the icon, icon to text, text to the right side, a line of text
-const SHAPE = 72701, HOLE = 72702, PAINT = 72703;                               // tags to find my views again
+const SHAPE = 72701, HOLE = 72702, PAINT = 72703, ARROW = 72704;                               // tags to find my views again
 let on = true, coming = null, shown = null;                       // coming: the notification whose banner is about to arrive; shown: the one on screen
+let broken = false;                                               // something failed: from then on iOS shows its own banners
 const known = [];                                                // [app, color] pairs (no object-keyed dictionaries: the older jinsb cannot have them)
 
 const say = text => log("Lagoon: " + text);
@@ -34,6 +35,7 @@ function appColor(id) {                                          // iOS lists th
 // Solid: a view in one color. Glass: iOS's own Liquid Glass, with the color over it: full around the island, and less and less further down.
 // Further down the color also gets darker (lighter under dark text), so the text can be read above a white page too.
 const FADE = [[0, 1, 0], [0.36, 0.95, 0], [0.68, 0.6, 0.3], [1, 0.16, 0.6]];        // [how far down, how much color, how much darker]
+const FULL = [[0, 1, 0], [0.36, 0.97, 0.08], [0.68, 0.86, 0.24], [1, 0.66, 0.4]];      // the same with the full text: more to read, so less to see through
 function make(f, r, c, glassy, dark) {
   const V = cls("UIView"); let shape, paint;
   if (glassy) {
@@ -50,10 +52,10 @@ function corners(shape, r) {                                     // its corners
   const paint = paintIn(shape); paint.layer().setCornerRadius_(r);
   if (!paint.isEqual_(shape)) { shape.layer().setCornerCurve_("continuous"); shape.layer().setCornerRadius_(r); }      // (not setCornerConfiguration: that one jumps while the glass gets smaller)
 }
-function tint(shape, c, dark) {
+function tint(shape, c, dark, full) {
   const paint = paintIn(shape);
   if (paint.isEqual_(shape)) { shape.setBackgroundColor_(paintOf(c)); return; }
-  paint.setLocations_(FADE.map(x => x[0])); paint.setColors_(FADE.map(x => paintOf(c.map(v => v + ((dark ? 1 : 0) - v) * x[2]), x[1])));
+  const list = full ? FULL : FADE; paint.setLocations_(list.map(x => x[0])); paint.setColors_(list.map(x => paintOf(c.map(v => v + ((dark ? 1 : 0) - v) * x[2]), x[1])));
 }
 
 // --- moving ------------------------------------------------------------------------------------------------------
@@ -65,22 +67,44 @@ function fade(layer, from, to, seconds, delay) {
   const a = cls("CABasicAnimation").animationWithKeyPath_("opacity"); a.setFromValue_(from); a.setToValue_(to); a.setDuration_(seconds);
   a.setBeginTime_(cls("NSProcessInfo").processInfo().systemUptime() + delay); a.setFillMode_("backwards"); layer.setValue_forKeyPath_(to, "opacity"); layer.addAnimation_forKey_(a, "opacity");
 }
-function island() {                                              // where the Dynamic Island is; null: there is none
-  try { const r = cls("UIScreen").mainScreen()._exclusionArea().rect(); return Number(r[2]) > 60 && Number(r[2]) < 200 ? [Number(r[0]), Number(r[1]), Number(r[2]), Number(r[3])] : null; } catch (e) { return null; }
+// Where the Dynamic Island is on the screen with this window; null: there is none. A notch touches the edge of the screen, and the iPhone Duo has its island at the side: there nothing moves.
+const screenOf = win => { let s = null; try { s = win ? win.screen() : null; } catch (e) {} return s || cls("UIScreen").mainScreen(); };
+function island(win) {
+  try {
+    const s = screenOf(win), r = s._exclusionArea().rect(), f = [0, 1, 2, 3].map(i => Number(r[i])), all = Number(s.bounds()[2]);
+    return f[1] > 3 && f[2] > 60 && f[2] < 200 && Math.abs(f[0] + f[2] / 2 - all / 2) < 12 ? f : null;
+  } catch (e) { return null; }
 }
 
 // --- the banner --------------------------------------------------------------------------------------------------
-const corner = () => { let r = 0; try { r = Number(cls("UIScreen").mainScreen()._displayCornerRadius()); } catch (e) {} return r > 20 ? r - EDGE : 44; };       // (the same center as the corner of the screen)
+const corner = win => { let r = 0; try { r = Number(screenOf(win)._displayCornerRadius()); } catch (e) {} return r > 20 ? r - EDGE : 44; };       // (the same center as the corner of the screen)
 function measure(look) {                                         // where things are, or null when this is no banner (the lock screen uses the same kind of view)
   const win = look.window(); if (!win || String(win.class()) !== "SBBannerWindow") return null;
   const platter = find(look, "NCPlatterView"); if (!platter) return null;
-  const b = platter.bounds(), at = look.convertRect_toView_(b, win), all = win.bounds(), isle = Number(all[2]) < Number(all[3]) ? island() : null;
-  const X = Number(at[0]), Y = Number(at[1]), W = Number(b[2]), H = Number(b[3]), top = isle ? Math.min(EDGE, isle[1]) : 0;
+  const b = platter.bounds(), at = look.convertRect_toView_(b, win), all = win.bounds(), isle = Number(all[2]) < Number(all[3]) ? island(win) : null;
+  const X = Number(at[0]), Y = Number(at[1]), W = Number(b[2]), H = Number(b[3]); if (W < 200 || H < 30) return null;      // (not in its place yet)
+  const top = isle ? Math.min(EDGE, isle[1]) : 0;
   return { look, win, platter, isle, X, Y, W, H, top, wide: Number(all[2]) - 2 * EDGE, grows: !!isle && W > isle[2] && W > 300, content: find(look, "NCNotificationSeamlessContentView") };
 }
+let taken = [];                                                  // what was taken away from iOS's background: [view, its effect]
 function glass(platter) {                                        // iOS's own background
-  for (const s of platter.subviews()) if (/Effect|Material|Shadow/.test(String(s.class()))) { if (s.respondsToSelector_("setEffect:")) s.setEffect_(null); s.setHidden_(true); }
+  for (const v of platter.subviews()) if (/Effect|Material|Shadow/.test(String(v.class())) && !v.isHidden()) { const has = v.respondsToSelector_("setEffect:"); taken.push([v, has ? v.effect() : null]); if (has) v.setEffect_(null); v.setHidden_(true); }
   platter.setBackgroundHidden_(true); const inner = find(platter, "PLPlatterCustomContentView"); if (inner) { if (inner.respondsToSelector_("_setBackground:")) inner._setBackground_(null); inner.setClipsToBounds_(false); }
+}
+function giveBack(vc) {                                          // the banner looks like iOS's own again
+  plan = null; shown = null; opened = null; const view = vc.viewIfLoaded(), look = view ? find(view, "NCNotificationShortLookView") : null; if (!look) return;
+  for (const tag of [SHAPE, HOLE, ARROW]) { const v = look.viewWithTag_(tag); if (v) v.removeFromSuperview(); }
+  const platter = find(look, "NCPlatterView"), content = find(look, "NCNotificationSeamlessContentView"); if (platter) platter.setBackgroundHidden_(false);
+  for (const [v, effect] of taken) if (v.isDescendantOfView_(look)) { v.setHidden_(false); if (effect) v.setEffect_(effect); }
+  if (content) { ink(content, cls("UIColor").labelColor(), cls("UIColor").labelColor(), null); const icon = find(content, "NCBadgedIconView"); if (icon) scale(icon, 1); content.layer().setOpacity_(1); content.setNeedsLayout(); content.layoutIfNeeded(); }
+  look.setAlpha_(1);
+}
+function attempt(what, vc, moving) {                             // dress a banner, or leave it alone for good
+  if (broken) return;
+  try { dress(vc, moving); } catch (e) {
+    broken = true; say(what + " failed: " + String(e).slice(0, 200) + ". Something does not fit here (" + device.model + ", iOS " + device.system + "): iOS shows its own banners. Switch Lagoon off and on to try again");
+    safely("giving back", () => giveBack(vc));
+  }
 }
 function ink(view, color, soft, glow) {                                // the text: the name in full, the rest softer
   const name = String(view.class());
@@ -94,9 +118,11 @@ function ink(view, color, soft, glow) {                                // the te
 }
 const scale = (view, k) => view.layer().setValue_forKeyPath_(k, "transform.scale");
 const textOf = x => !x ? "" : typeof x === "string" ? x : String(x.respondsToSelector_("string") ? x.string() : x);      // (a text, or one with colors and fonts)
+const rowOf = v => Math.max(ROW, v && v.respondsToSelector_("font") ? Math.ceil(Number(v.font().lineHeight())) : 0);       // the height of a line (larger with a larger text size)
 function arrange(content) {                                      // iOS's icon and text, put where the real island has them; gives the height that needs
   const n = plan; if (!n) return 0;
   const dx = EDGE - n.X0, dy = n.top - n.Y0, right = dx + n.wide - RIGHT, left = dx + PAD + ICON + GAP, first = n.isle[1] + n.isle[3] - n.Y0 - 2.7;
+  const mirrored = Number(content.effectiveUserInterfaceLayoutDirection()) === 1, put = (v, x, y, w, h) => v.setFrame_([mirrored ? 2 * dx + n.wide - x - w : x, y, w, h]);      // (Arabic, Hebrew: from right to left)
   // What is there. iOS has the title, the subtitle, the text and the picture together in one view, and the rest beside it.
   let icon = null, date = null, body = null, picture = null; const above = [], names = [], below = [], label = textOf(content.importantText()) || textOf(content.importantAttributedText());
   const sort = (v, inside) => {
@@ -109,16 +135,16 @@ function arrange(content) {                                      // iOS's icon a
   for (const v of content.subviews()) sort(v, false);
   // From top to bottom: "Time Sensitive", the title, the subtitle, the text, and what iOS puts under it. The time stands at the right of the first line, the picture under the time.
   let y = first, limit = right;
-  if (date) { const s = date.sizeThatFits_([120, ROW]), w = Math.ceil(Number(s[0])); date.setFrame_([right - w, y + (ROW - Number(s[1])) / 2, w, Number(s[1])]); limit = right - w - 8; }
+  if (date) { const s = date.sizeThatFits_([160, 100]), w = Math.ceil(Number(s[0])), h = Number(s[1]); put(date, right - w, y + (Math.max(ROW, h) - h) / 2, w, h); limit = right - w - 8; }
   const size = picture ? [Number(picture.bounds()[2]), Number(picture.bounds()[3])] : null, side = size ? right - size[0] - 10 : right;
-  const line = (v, tall) => { v.setFrame_([left, y, (y < first + 1 ? Math.min(limit, right) : side) - left, tall]); y += tall; };
-  for (const v of above) line(v, ROW - 1);
-  for (const v of names) line(v, ROW);
-  if (body) { const s = body.sizeThatFits_([side - left, 400]), h = Math.min(Number(s[1]), ROW * 2 + 2); body.setFrame_([left, y, side - left, h]); y += h; }
-  for (const v of below) { y += 2; line(v, ROW - 3); }
-  if (picture) { const top = first + ROW + 2, at = Math.max(top, top + (y - top - size[1]) / 2); picture.setFrame_([right - size[0], at, size[0], size[1]]); y = Math.max(y, at + size[1]); }
-  const tall = Math.max(PAD * 2 + ICON, y - dy + PAD - 4);
-  if (icon) { const k = Number(icon.bounds()[2]) || 38; icon.setCenter_([dx + PAD + ICON / 2, dy + tall / 2]); scale(icon, ICON / k); }
+  const line = (v, tall) => { put(v, left, y, (y < first + 1 ? Math.min(limit, right) : side) - left, tall); y += tall; };
+  for (const v of above) line(v, rowOf(v) - 1);
+  for (const v of names) line(v, rowOf(v));
+  if (body) { const h = Number(body.sizeThatFits_([side - left, 4000])[1]); put(body, left, y, side - left, h); y += h; }
+  for (const v of below) { y += 2; line(v, rowOf(v) - 3); }
+  if (picture) { const top = first + ROW + 2, at = n.lines ? top : Math.max(top, top + (y - top - size[1]) / 2); put(picture, right - size[0], at, size[0], size[1]); y = Math.max(y, at + size[1]); }
+  const tall = Math.max(PAD * 2 + ICON, y - dy + PAD - 4 + (n.lines ? 6 : 0));
+  if (icon) { const k = Number(icon.bounds()[2]) || 38, x = dx + PAD + ICON / 2; icon.setCenter_([mirrored ? 2 * dx + n.wide - x : x, n.lines ? Math.min(dy + tall / 2, first + ICON / 2 + 4) : dy + tall / 2]); scale(icon, ICON / k); }
   return tall;
 }
 const still = [];                                                // the contents of banners that are on their way back
@@ -126,12 +152,13 @@ let plan = null;                                                 // the measures
 function dress(vc, moving) {
   const view = vc.viewIfLoaded(), look = view ? find(view, "NCNotificationShortLookView") : null, n = look ? measure(look) : null; if (!n) return;
   const request = vc.notificationRequest(), id = String(request.topLevelSectionIdentifier() || request.sectionIdentifier()), black = isBlack(), glassy = isGlass(), c = black ? [0, 0, 0] : appColor(id);
-  const dark = bright(c) > 0.6, tone = a => cls("UIColor").colorWithWhite_alpha_(dark ? 0 : 1, a), fresh = !look.viewWithTag_(SHAPE), radius = corner();
+  const dark = bright(c) > 0.6, tone = a => cls("UIColor").colorWithWhite_alpha_(dark ? 0 : 1, a), fresh = !look.viewWithTag_(SHAPE), radius = corner(n.win);
   let shape = look.viewWithTag_(SHAPE);
+  if (fresh) taken = [];
   glass(n.platter); if (n.content) ink(n.content, tone(1), tone(glassy ? 0.95 : black ? 0.6 : 0.85), glassy && !dark ? paintOf(c.map(v => v * 0.3)) : null);
-  let to = [0, 0, n.W, n.H], from = null;
+  let to = [0, 0, n.W, n.H + (isOpen(vc) ? 10 : 0)], from = null;      // (room for the arrow)
   if (n.grows && n.content) {
-    plan = Object.assign({ X0: n.X, Y0: n.Y }, n);
+    plan = Object.assign({ X0: n.X, Y0: n.Y, lines: isOpen(vc) ? opened.lines : 0 }, n);
     if (fresh && !request.content().communicationContext()) safely("the icon", () => {       // the same icon, but sharp at this size
       const box = find(n.content, "NCBadgedIconView"), image = box ? [...box.subviews()].find(v => String(v.class()) === "UIImageView") : null, big = cls("UIImage")._applicationIconImageForBundleIdentifier_format_scale_(id, 2, device.scale || 3);
       if (image && big) image.setImage_(big);
@@ -143,14 +170,19 @@ function dress(vc, moving) {
     look.insertSubview_atIndex_(shape, 0); whenGone(shape, "removeFromSuperview", 0);
     if (from) { const hole = pill(from); hole.setTag_(HOLE); look.insertSubview_atIndex_(hole, 1); whenGone(hole, "removeFromSuperview", 0); }       // the island itself stays black
   }
-  const l = shape.layer(), now = shape.bounds(), same = !fresh && Math.abs(now[2] - to[2]) < 0.5 && Math.abs(now[3] - to[3]) < 0.5;
-  tint(shape, c, dark); if (!shape.viewWithTag_(PAINT)) { l.setBorderWidth_(from ? LINE : 0); l.setBorderColor_(tone(dark ? 0.1 : black ? 0.14 : 0.2).CGColor()); }      // (glass has an edge of its own)
+  arrow(look, isOpen(vc) ? to : null, tone(0.7));
+  const l = shape.layer(), now = shape.frame(), same = !fresh && [0, 1, 2, 3].every(i => Math.abs(Number(now[i]) - to[i]) < 0.5);
+  tint(shape, c, dark, isOpen(vc)); if (!shape.viewWithTag_(PAINT)) { l.setBorderWidth_(from ? LINE : 0); l.setBorderColor_(tone(dark ? 0.1 : black ? 0.14 : 0.2).CGColor()); }      // (glass has an edge of its own)
   if (same) return;
+  if (!fresh && from && look.window()) {                         // it gets larger or smaller while you look at it
+    const f = shape.frame(), old = [0, 1, 2, 3].map(i => Number(f[i])); if (to[3] > old[3]) unroll(n.content, look, old, to);
+    grow(shape, old, to, Math.min(radius, old[3] / 2), Math.min(radius, to[3] / 2)); return;
+  }
   shape.setFrame_(to); corners(shape, from ? Math.min(radius, to[3] / 2) : 24); if (!fresh) return;
   if (shown && shown.look.window() && !shown.look.isEqual_(look)) {      // the one before goes back into the island, under the new one; what iOS does with it goes unseen
     const was = shown; safely("the one before", leave); was.look.setAlpha_(0);
   }
-  shown = { look, color: c, dark };
+  shown = { look, color: c, dark, vc };
   if (from && moving) {
     grow(shape, from, to, from[3] / 2, Math.min(radius, to[3] / 2)); night(paintIn(shape), to, 1, 0, 0.35, 0.08); fade(n.content.layer(), 0, 1, 0.25, 0.2);
   }
@@ -171,46 +203,136 @@ function grow(view, from, to, r0, r1) {                          // from one pla
   const l = view.layer(), a = mid(from), z = mid(to);
   spring(l, "position.x", a[0], z[0]); spring(l, "position.y", a[1], z[1]); spring(l, "bounds.size.width", from[2], to[2]); spring(l, "bounds.size.height", from[3], to[3], to[3] > from[3]); spring(l, "cornerRadius", r0, r1);
 }
+function unroll(content, look, from, to) {                       // the text shows up as far as the shape has come
+  const at = content.convertRect_fromView_(from, look), x = Number(at[0]), y = Number(at[1]), v = cls("UIView").alloc().initWithFrame_([x, y, to[2], from[3] - 8]);
+  v.setBackgroundColor_(cls("UIColor").blackColor()); content.setMaskView_(v); move(0.3, 0, () => v.setFrame_([x, y, to[2], to[3]])); after(0.6, () => { try { const m = content.maskView(); if (m && m.isEqual_(v)) content.setMaskView_(null); } catch (e) {} });
+}
 function night(shape, f, from, to, seconds, delay) {             // black like the island, over the color
   const v = cls("UIView").alloc().initWithFrame_([0, 0, f[2] + 20, f[3] + 20]); v.setBackgroundColor_(cls("UIColor").blackColor()); shape.addSubview_(v); fade(v.layer(), from, to, seconds, delay);
 }
 function leave() {                                               // back into the island: a copy of the shape does that, with iOS's text in it; iOS's own banner goes unseen
   const s = shown; shown = null; if (!s) return;
   const n = measure(s.look), shape = s.look.viewWithTag_(SHAPE); if (!n || !n.grows || !shape || !n.content) return;
-  const r = shape.convertRect_toView_(shape.bounds(), n.win), at = n.content.convertRect_toView_(n.content.bounds(), n.win), f = [Number(r[0]), Number(r[1]), Number(r[2]), Number(r[3])];
-  const glassy = !!shape.viewWithTag_(PAINT), r0 = Number(paintIn(shape).layer().cornerRadius()), copy = make(f, r0, s.color, glassy, s.dark); tint(copy, s.color, s.dark);
+  const r = shape.convertRect_toView_(shape.bounds(), n.win), q = n.content.convertRect_toView_(n.content.bounds(), n.win), at = [0, 1, 2, 3].map(i => Number(q[i])), f = [Number(r[0]), Number(r[1]), Number(r[2]), Number(r[3])];
+  const glassy = !!shape.viewWithTag_(PAINT), r0 = Number(paintIn(shape).layer().cornerRadius()), copy = make(f, r0, s.color, glassy, s.dark); tint(copy, s.color, s.dark, isOpen(s.vc));
   if (!glassy) { copy.layer().setBorderWidth_(LINE); copy.layer().setBorderColor_(shape.layer().borderColor()); }
-  const kept = plan; still.push(n.content); night(paintIn(copy), f, 0, 1, 0.22, 0.05); const hole = pill(n.isle); n.win.insertSubview_atIndex_(copy, 0); n.win.insertSubview_atIndex_(hole, 1); (glassy ? copy.contentView() : copy).addSubview_(n.content); n.content.setFrame_([at[0] - f[0], at[1] - f[1], at[2], at[3]]);
+  const kept = plan; still.push(n.content); night(paintIn(copy), f, 0, 1, 0.22, 0.05); const hole = pill(n.isle); n.win.insertSubview_atIndex_(copy, 0); n.win.insertSubview_atIndex_(hole, 1); (glassy ? copy.contentView() : copy).addSubview_(n.content); n.content.setCenter_([at[0] - f[0] + at[2] / 2, at[1] - f[1] + at[3] / 2]); scale(n.content, Number(at[2]) / (Number(n.content.bounds()[2]) || 1));      // (a banner you swipe away is a little smaller)
   fade(n.content.layer(), 1, 0, 0.12, 0); s.look.setAlpha_(0); grow(copy, f, n.isle, r0, n.isle[3] / 2);
   for (const v of [copy, hole]) { whenGone(v, "removeFromSuperview", 0); after(0.7, () => v.removeFromSuperview()); }
   after(0.7, () => { still.shift(); if (plan === kept) plan = null; });
 }
 
-const KIND = "NCNotificationShortLookViewController";
-hook(KIND, "viewDidLoad", (self, orig) => { orig(); if (!on) return; coming = self; after(1, () => { coming = null; }); });
-hook(KIND, "viewDidAppear:", (self, orig, animated) => { orig(animated); if (on && !coming) safely("the banner", () => dress(self, false)); });
-hook(KIND, "viewDidLayoutSubviews", (self, orig) => { orig(); if (on && !coming) safely("the layout", () => { const v = self.viewIfLoaded(); if (v && v.viewWithTag_(SHAPE)) dress(self, false); }); });
+// --- the full text -----------------------------------------------------------------------------------------------
+// A tap on a banner whose text is cut off shows all of it; the next tap opens the app, as always. The arrow at the bottom closes it, a swipe up sends it away.
+// iOS does the measuring: it only gets another number of lines. While the banner is open iOS's timers stand still, and new banners wait until it is closed (time sensitive and critical ones do not).
+const KIND = "NCNotificationShortLookViewController", STAYS = 45;      // (seconds; then it closes by itself)
+let opened = null;                                               // { vc, lines, before }: the banner that is open, how many lines it has now, and had before
+const isOpen = vc => { try { return !!opened && !!opened.vc.isEqual_(vc); } catch (e) { return false; } };
+const banners = () => cls("UIApplication").sharedApplication().notificationDispatcher().bannerDestination();
+function arrow(look, f, color) {                                 // the little arrow at the bottom; f: the shape, null: no arrow
+  let v = look.viewWithTag_(ARROW); if (!f) { if (v) v.removeFromSuperview(); return; }
+  if (!v) { v = cls("UIImageView").alloc().initWithImage_(cls("UIImage").systemImageNamed_("chevron.compact.up")); v.setTag_(ARROW); v.setContentMode_(1); look.addSubview_(v); whenGone(v, "removeFromSuperview", 0); v.setFrame_([f[0] + f[2] / 2 - 14, f[1] + f[3] - 16, 28, 9]); fade(v.layer(), 0, 1, 0.2, 0.2); }
+  v.setTintColor_(color); v.setFrame_([f[0] + f[2] / 2 - 14, f[1] + f[3] - 16, 28, 9]);
+}
+let waiting = [];                                                // the notifications that came while one was open
+function release() { const list = waiting.slice(-5); waiting = []; list.forEach((r, i) => after(0.6 + i * 0.1, () => safely("the next one", () => banners().postNotificationRequest_(r)))); }
+hook("SBNotificationBannerDestination", "postNotificationRequest:", (self, orig, request) => {
+  let wait = false; if (on && opened) try { wait = Number(request.interruptionLevel()) < 2; } catch (e) {}
+  if (wait) waiting.push(request); else orig(request);
+});
+hook("SBNotificationBannerDestination", "_startReplaceAndDismissTimersForRequest:", (self, orig, request) => { if (!opened) orig(request); });
+function textIn(view) { if (/BodyLabel/.test(String(view.class()))) return view; for (const s of view.subviews()) { const r = textIn(s); if (r) return r; } return null; }
+function resize(vc, lines) {                                     // iOS measures again, and moves the banner to its new size
+  const look = find(vc.viewIfLoaded(), "NCNotificationShortLookView"); look.setMaximumNumberOfSecondaryTextLines_(lines); look.setNeedsLayout(); vc._updatePreferredContentSize();
+}
+function openUp(vc) {                                            // false: there is nothing more to read
+  const view = vc.viewIfLoaded(), look = view ? find(view, "NCNotificationShortLookView") : null, n = look ? measure(look) : null, body = n && n.content ? textIn(n.content) : null; if (!body) return false;
+  const f = body.bounds(), lines = Number(body.nc_numberOfLines()), high = k => { body.nc_setNumberOfLines_(k); return Number(body.sizeThatFits_([Number(f[2]), 4000])[1]); }, row = Math.max(ROW, high(1)), need = high(0); body.nc_setNumberOfLines_(lines);
+  if (need < Number(f[3]) + 4) return false;
+  const room = Number(n.win.bounds()[3]) * 0.72 - 110; opened = { vc, lines: Math.max(3, Math.floor(room / row)), before: Number(look.maximumNumberOfSecondaryTextLines()) };
+  const mine = opened; if (plan && plan.content.isEqual_(n.content)) plan.lines = opened.lines;
+  banners()._cancelReplaceAndDismissTimers(); resize(vc, opened.lines); after(STAYS, () => { if (opened === mine) safely("closing", closeUp); });
+  say("full text, " + Math.round(need) + " points"); return true;
+}
+function closeUp() {                                             // small again, and iOS's timers go on
+  const o = opened, v = o ? o.vc.viewIfLoaded() : null; opened = null; if (!o) return;
+  if (v && v.window()) { if (plan) plan.lines = 0; resize(o.vc, o.before); banners()._startReplaceAndDismissTimersForRequest_(o.vc.notificationRequest()); } release();
+}
+hook(KIND, "_handleTapOnView:", (self, orig, tap) => {
+  const done = on && !broken && pref("full") !== false ? safely("the tap", () => {
+    const own = self.viewIfLoaded(), win = own ? own.window() : null; if (!win || String(win.class()) !== "SBBannerWindow") return false;
+    if (tap.respondsToSelector_("state") && Number(tap.state()) !== 3) return false;
+    if (!isOpen(self)) return openUp(self);
+    const look = find(own, "NCNotificationShortLookView"), a = look ? look.viewWithTag_(ARROW) : null;
+    if (!a || Number(tap.locationInView_(look)[1]) < Number(a.frame()[1]) - 14) return false;      // (on the text: to the app)
+    closeUp(); return true;
+  }) : false;
+  if (!done) { const was = isOpen(self); if (was) opened = null; orig(tap); if (was) release(); }
+});
+hook(KIND, "viewDidDisappear:", (self, orig, animated) => { orig(animated); if (isOpen(self)) { opened = null; release(); } });      // (sent away while it was open)
+
+hook(KIND, "viewDidLoad", (self, orig) => { orig(); if (!on || broken) return; coming = self; after(1, () => { coming = null; }); });
+hook(KIND, "viewIsAppearing:", (self, orig, animated) => { orig(animated); if (on && coming) after(0.02, () => { if (coming && coming.isEqual_(self)) { coming = null; attempt("the banner", self, false); } }); });      // (with Reduce Motion iOS only fades a banner in: no transition)
+hook(KIND, "viewDidAppear:", (self, orig, animated) => { orig(animated); if (on && !coming) attempt("the banner", self, false); });
+hook(KIND, "viewDidLayoutSubviews", (self, orig) => { orig(); if (on && !coming) { const v = self.viewIfLoaded(); if (v && v.viewWithTag_(SHAPE)) attempt("the layout", self, false); } });
 hook("NCNotificationSeamlessContentView", "layoutSubviews", (self, orig) => {        // iOS puts the icon and the text in its own places again
   if (still.length && still.some(v => v.isEqual_(self))) return;      // (on its way back: nothing moves in there)
   let mine = false; if (on && plan) try { mine = !!plan.content && !!self.isEqual_(plan.content); } catch (e) {}
   if (!mine) { orig(); return; }
-  const icon = [...self.subviews()].find(v => /BadgedIcon/.test(String(v.class()))); if (icon) scale(icon, 1); orig(); safely("the text", () => arrange(self));
+  const icon = [...self.subviews()].find(v => /BadgedIcon/.test(String(v.class()))); if (icon) scale(icon, 1); orig(); try { arrange(self); } catch (e) { say("the text failed: " + String(e).slice(0, 200)); plan = null; }      // (the banner itself fails right after it, and is given back)
 });
 function leaving(transition) {                                   // the view of the banner that goes away (iOS has a helper that knows; all banners share one container)
   const c = cls("SBBannerCustomTransitionAnimatorContext").alloc().init(); c.setTransitionContext_(transition); c.setPresentationTransition_(false);
   const vc = c.targetViewController(); return vc ? vc.viewIfLoaded() : null;
 }
+// iOS starts a banner as a miniature and lets it grow. I skip that, and then it has its full size at once. Not so in iOS 27.0.1: there it stays a miniature at the top left.
+// So I look whether it has its size and its place, at once and a few times after that, and put it right. If that does not help, iOS does the moving from then on ("gentle").
+let gentle = false;
+function boxes(view, win) { const list = []; let v = view; while (v && !v.isEqual_(win) && !/^BNContent/.test(String(v.class()))) { list.push(v); v = v.superview(); } return list; }      // the banner and what iOS has it in; the last one is the one that moves
+function misplaced(view, win, later) {                           // later: also what is on the screen now, and only when it is far off (your finger can move a banner too)
+  const r = view.convertRect_toView_(view.bounds(), win), w = Number(view.bounds()[2]), all = Number(win.bounds()[2]); if (w < 200) return false;
+  const size = Number(r[2]) / w, aside = Math.abs(Number(r[0]) + Number(r[2]) / 2 - all / 2); if (later ? size < 0.5 || aside > 40 : Math.abs(size - 1) > 0.01 || aside > 6) return true;
+  return later && boxes(view, win).some(v => { const p = v.layer().presentationLayer(); return !!p && Number(p.frame()[2]) < Number(v.bounds()[2]) * 0.5; });
+}
+function place(view, win) {
+  const list = boxes(view, win), box = list[list.length - 1], isle = island(win), b = box.bounds(), w = Number(b[2]), h = Number(b[3]); if (!isle || w < 200) return;
+  for (const v of list) { v.layer().removeAllAnimations(); v.setTransform_([1, 0, 0, 1, 0, 0]); }
+  box.setCenter_([Number(win.bounds()[2]) / 2, isle[1] + isle[3] + 8 + h / 2]);      // (8 points under the island: iOS's own place)
+}
+let told = false;
+function small() { if (!told) say("iOS left the banner small (" + device.model + ", iOS " + device.system + "), put right"); told = true; }
+function watch(vc, view, win) {
+  let times = 0; const look = last => safely("the place", () => {
+    if (!on || broken || !shown || !shown.vc.isEqual_(vc) || !view.window() || !misplaced(view, win, true)) return;
+    if (last) { if (times > 2) { gentle = true; say("the banner does not stay in its place: from now on iOS does the moving"); } return; }
+    times++; small(); place(view, win); attempt("the banner", vc, false);
+  });
+  for (const t of [0.02, 0.1, 0.35, 0.7]) after(t, () => look(false)); after(1.2, () => look(true));
+}
 // iOS slides a banner in from above the screen. When one arrives it is put in place at once instead, and the shape does the moving.
 // (Not performAnimationsForTransition:completion:, one step lower: in the older jinsb no banner shows at all once that is hooked.)
 hook("SBBannerCustomTransitionAnimator", "animateTransition:", (self, orig, transition) => {
-  const vc = on ? coming : null, view = vc ? vc.viewIfLoaded() : null, win = view ? view.window() : null;
+  const vc = on && !broken ? coming : null, view = vc ? vc.viewIfLoaded() : null, win = view ? view.window() : null;
   if (!win) {                                                    // something leaves. Only if it is the one on screen (not an older one, or a banner that is not mine) it goes back into the island
     if (on && shown) safely("going back", () => { const v = leaving(transition); if (!v || shown.look.isDescendantOfView_(v)) leave(); });
     orig(transition); return;
   }
-  const all = win.bounds(); if (!island() || !(Number(all[2]) < Number(all[3]))) { coming = null; orig(transition); return; }
+  const all = win.bounds(); if (!island(win) || !(Number(all[2]) < Number(all[3]))) { coming = null; orig(transition); attempt("the banner", vc, false); return; }      // (only the color: iOS does the moving)
+  if (gentle) { coming = null; orig(transition); return; }      // (viewDidAppear does the rest)
   const V = cls("UIView"); V.setAnimationsEnabled_(false); try { orig(transition); } finally { V.setAnimationsEnabled_(true); }
-  coming = null; safely("the banner", () => dress(vc, true));
+  coming = null; safely("the place", () => { if (misplaced(view, win, false)) { small(); place(view, win); } });
+  attempt("the banner", vc, true); watch(vc, view, win);
+});
+// iOS takes touches where its own banner would be. Mine is larger: a touch on the rest of it counts as well.
+hook("SBBannerWindow", "hitTest:withEvent:", (self, orig, point, event) => {
+  const at = on && !broken && shown ? safely("the touch", () => {
+    if (!shown.look.window() || !shown.look.window().isEqual_(self)) return null;
+    const shape = shown.look.viewWithTag_(SHAPE); if (!shape) return null;
+    const rect = v => { const r = v.convertRect_toView_(v.bounds(), self); return [0, 1, 2, 3].map(i => Number(r[i])); }, a = rect(shape), b = rect(shown.look), x = Number(point[0]), y = Number(point[1]);
+    if (x < a[0] || x > a[0] + a[2] || y < a[1] || y > a[1] + a[3]) return null;
+    return [Math.min(Math.max(x, b[0] + 2), b[0] + b[2] - 2), Math.min(Math.max(y, b[1] + 2), b[1] + b[3] - 2)];
+  }) : null;
+  return orig(at || point, event);
 });
 // --- test notifications -------------------------------------------------------------------------------------------
 // Made here and given to the banner only: no sound, and nothing stays in Notification Center. Up to ten apps that are on this iPhone.
@@ -230,5 +352,8 @@ function samples() {
   apps.forEach((app, i) => after(1 + i * 3.5, () => { if (on && mine === round) safely("the test notification", () => sample(app)); }));
 }
 onPrefs(() => { const now = !!pref("samples"); if (now === asked) return; asked = now; if (now && on) safely("the test", samples); else round++; });
-onSwitch(now => { on = now; round++; coming = null; shown = null; plan = null; still.length = 0; });
+onSwitch(now => {
+  if (!now && opened) safely("closing", closeUp); if (!now && shown) safely("giving back", () => giveBack(shown.vc));
+  on = now; broken = gentle = told = false; taken = []; round++; coming = null; opened = null; waiting = []; shown = null; plan = null; still.length = 0;
+});
 say("ready, " + device.model + ", iOS " + device.system + ", island " + (island() || ["none"]).map(x => typeof x === "number" ? Math.round(x) : x).join(",") + ", corner " + Math.round(corner()));
