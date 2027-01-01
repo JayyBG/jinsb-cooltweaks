@@ -1,6 +1,6 @@
 # jxyytf's Repo — a source for [jinsb](https://github.com/34306/jinsb)
 
-A hostable jinsb source with eleven tweaks:
+A hostable jinsb source with twelve tweaks:
 
 - **VideoLockscreen**: a looping video behind the lock screen.
 - **LockHTML Reborn**: a built-in animation or any web page behind the lock screen.
@@ -13,6 +13,7 @@ A hostable jinsb source with eleven tweaks:
 - **Location Toggle**: Location Services on and off from Control Center.
 - **Lagoon**: notifications grow out of the Dynamic Island, in Liquid Glass.
 - **LastLook Reborn**: a black lock screen with the time and the apps you missed something from.
+- **Carrier Name**: your own text instead of the name of your carrier.
 
 Use VideoLockscreen or LockHTML Reborn, not both at a time: they fill the same place.
 
@@ -133,6 +134,15 @@ missed something from.
 Tap it for the lock screen (Face ID waits until then), or press the side button to make it dark. Settings: the style, color,
 brightness and place of the clock, app icons, colored dots or only a number, and switches for the date, the battery and the song.
 The idea is from LastLook by AnthoPak. Asked for by unknown89390 on X.
+
+## Carrier Name
+
+Type your own text in the settings and it takes the place of your carrier's name, on the lock screen and in Control Center.
+Emoji work too. A second SIM can have a text of its own, and you can also hide the name completely. An empty field keeps the
+real name.
+
+"No Service" and "SOS" stay as they are, so you still see when you have no connection. Nothing changes on your SIM or your
+connection, and Settings keeps showing the real name. Asked for by Black_Hacker_ on X, and many others.
 
 ## Repo layout
 

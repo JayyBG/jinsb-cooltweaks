@@ -1,0 +1,33 @@
+{
+  "id": "com.jxyytf.carriername",
+  "name": "Carrier Name",
+  "version": "1.0",
+  "author": "jxyytf",
+  "section": "Status Bar",
+  "icon": "icon.png",
+  "description": "Write your own text where iOS shows the name of your carrier: on the lock screen and in Control Center.",
+  "prefs": [
+    {
+      "key": "name",
+      "title": "Your text",
+      "kind": "text",
+      "default": ""
+    },
+    {
+      "key": "name2",
+      "title": "Your text for the second SIM",
+      "kind": "text",
+      "default": ""
+    },
+    {
+      "key": "hide",
+      "title": "Hide the carrier name",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "kind": "note",
+      "title": "Emoji work too. Leave a field empty to keep Apple's own name. \"No Service\" and \"SOS\" stay as they are, so you can still see when you have no connection. Settings keeps showing the real name."
+    }
+  ]
+}

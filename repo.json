@@ -3,6 +3,17 @@
  "description": "A small source for jinsb. Starts with VideoLockscreen - a looping video behind the lock screen.",
  "packages": [
   {
+   "id": "com.jxyytf.carriername",
+   "name": "Carrier Name",
+   "version": "1.0",
+   "author": "jxyytf",
+   "description": "Write your own text where iOS shows the name of your carrier: on the lock screen and in Control Center.",
+   "section": "Status Bar",
+   "file": "https://github.com/JayyBG/jinsb-cooltweaks/releases/download/packages/com.jxyytf.carriername-1.0.json",
+   "sha256": "d21d6f22cb391fb90d14cde66753df2517e7280551a8ae40c9b82ecfd01943db",
+   "icon": "icons/com.jxyytf.carriername.png"
+  },
+  {
    "id": "com.jxyytf.edgeglow",
    "name": "Edge Glow",
    "version": "1.1",
