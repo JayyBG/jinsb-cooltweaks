@@ -3,6 +3,16 @@
  "description": "Test tweaks. They may not work.",
  "packages": [
   {
+   "id": "com.jxyytf.classictest",
+   "name": "Classic iOS Test",
+   "version": "0.1",
+   "author": "jxyytf",
+   "description": "A test: the look of iOS 6. Glass dock, shiny icons, red badges and the old lock screen clock.",
+   "section": "Tests",
+   "file": "packages/com.jxyytf.classictest-0.1.json",
+   "sha256": "b8ccb9184534a0271ecabee29d1c418330731b3e6b2e934b2266f59d4e0ff823"
+  },
+  {
    "id": "com.jxyytf.notislandtest",
    "name": "NotisLand Test",
    "version": "0.2",
