@@ -17,7 +17,7 @@ const LAP = { "Slow": 2.6, "Normal": 1.7, "Fast": 1.1 };                       /
 const CORE = [[1, 0.5], [0.82, 0.62], [0.64, 0.74], [0.46, 0.86], [0.28, 1]];
 
 let on = true, win = null, box = null, gradient = null, mask = null, lines = [], around = 0, shaped = "", painted = "";
-let run = 0, until = 0, kindNow = "", onPower = false, percent = 100, powerGlow = 0, song = null, switches = {}, waiting = null;
+let run = 0, until = 0, kindNow = "", onPower = false, percent = 100, powerGlow = 0, song = null, asked = 0, switches = {}, waiting = null;
 
 const app = () => cls("UIApplication").sharedApplication();
 const now = () => cls("NSProcessInfo").processInfo().systemUptime();           // the clock of Core Animation
@@ -150,15 +150,24 @@ function readPower(first) {
   onPower = ac; percent = p;
   if (!first && !ac && p > 0 && [20, 10, 5].some(line => before > line && p <= line)) happened("low");
 }
-function readSong(info) {
-  let title = null; if (info) for (const k of Object.keys(info)) if (/InfoTitle$/.test(k)) title = String(info[k]);
-  if (!title || title === song) return;
-  const first = song === null; song = title; if (first) return;
-  after(0.3, () => { const m = cls("SBMediaController").sharedInstance(); if (m && m.isPlaying() && title === song) happened("music"); });
+// SpringBoard itself no longer knows the title on iOS 27 (setNowPlayingInfo: only brings "first track, last track"). MediaRemote does.
+function title() {
+  const R = cls("MRNowPlayingRequest"), item = R ? R.localNowPlayingItem() : null, m = item ? item.metadata() : null, t = m ? m.title() : null;
+  return t ? String(t) : null;
 }
+function readSong() {                                           // a song is new once it plays, not while it is only picked
+  const R = cls("MRNowPlayingRequest"); if (!R || !R.localIsPlaying()) return;       // (SBMediaController isPlaying says no after a respring while music plays)
+  const t = title(); if (!t || t === song) return;
+  song = t; happened("music");
+}
+function heard() {                                              // apps report the same song again and again: one look for all that comes within a moment
+  if (Date.now() - asked < 400) return; asked = Date.now();
+  after(0.4, () => { if (on && pref("music")) safely(readSong); });
+}
+function safely(fn) { try { fn(); } catch (e) { log("Edge Glow: " + e); } }
 function readSwitches() { const s = {}; for (const k of Object.keys(EVENTS)) s[k] = !!pref(k); return s; }
 
-log("Edge Glow 1.0: start on", device.model, "iOS", device.system);
+log("Edge Glow 1.1: start on", device.model, "iOS", device.system);
 switches = readSwitches(); readPower(true);
 if (!build()) log("Edge Glow: no screen to draw on yet");
 
@@ -168,9 +177,12 @@ hook("SBLockScreenManager", "backlightController:didTransitionToBacklightState:s
 hook("SBChargingController", "updateBatteryState:", (self, orig, state) => { orig(state); readPower(); });
 hook("SBChargingController", "ACPowerChanged", (self, orig) => { orig(); readPower(); });
 let listening = false;
-function listen() {                                             // only if it is wanted: the song's data is copied for every call
-  if (listening || !pref("music")) return; listening = true;
-  hook("SBMediaController", "setNowPlayingInfo:", (self, orig, info) => { orig(info); if (on && pref("music")) readSong(info); });
+function listen() {                                             // only if it is wanted
+  if (!on || !pref("music")) return;
+  safely(() => { song = title(); });                            // what is there already is not new (every time: nobody listened while it was turned off)
+  if (listening) return; listening = true;
+  for (const m of ["_mediaRemoteNowPlayingInfoDidChange:", "_mediaRemoteNowPlayingApplicationDidChange:", "_mediaRemoteNowPlayingApplicationIsPlayingDidChange:"])
+    hook("SBMediaController", m, (self, orig, note) => { orig(note); if (on && pref("music")) heard(); });
 }
 listen();
 
@@ -180,4 +192,4 @@ onPrefs(() => {                                                 // shows the new
   if (!on || removed) return;
   const mine = ++changes; after(0.25, () => { if (mine === changes) { kindNow = ""; EVENTS[added || "notify"](); } });
 });
-onSwitch(state => { on = !!state; if (!on && win) { run++; win.setHidden_(true); clearGlow(); } });
+onSwitch(state => { on = !!state; listen(); if (!on && win) { run++; win.setHidden_(true); clearGlow(); } });

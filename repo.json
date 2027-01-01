@@ -5,12 +5,12 @@
   {
    "id": "com.jxyytf.edgeglow",
    "name": "Edge Glow",
-   "version": "1.0",
+   "version": "1.1",
    "author": "jxyytf",
    "description": "Light runs along the edge of your screen for notifications, charging, low battery and new songs.",
    "section": "System",
-   "file": "https://github.com/JayyBG/jinsb-cooltweaks/releases/download/packages/com.jxyytf.edgeglow-1.0.json",
-   "sha256": "6d5f823cb3b29d46a5795c17c08ed22d58d8fcec94ad6c12b9a31f2e3c66aba8",
+   "file": "https://github.com/JayyBG/jinsb-cooltweaks/releases/download/packages/com.jxyytf.edgeglow-1.1.json",
+   "sha256": "898d0211cb87a03b4f3d09db601c4be945cac497c7e5176bb0c74a372d2c5db3",
    "icon": "icons/com.jxyytf.edgeglow.png"
   },
   {
@@ -115,12 +115,12 @@
   {
    "id": "com.jxyytf.zeppelin",
    "name": "Zeppelin Reborn",
-   "version": "1.1",
+   "version": "1.2",
    "author": "jxyytf",
    "description": "Your own text or emoji next to the clock, a gradient status bar, and hearts, stars or dots as signal bars.",
    "section": "System",
-   "file": "https://github.com/JayyBG/jinsb-cooltweaks/releases/download/packages/com.jxyytf.zeppelin-1.1.json",
-   "sha256": "43e562789183700422a2c1bf282c82b22c0f71decd36fac15f4daa56761501ce",
+   "file": "https://github.com/JayyBG/jinsb-cooltweaks/releases/download/packages/com.jxyytf.zeppelin-1.2.json",
+   "sha256": "f1ae17b89afe984adf91cabb86e051a05be08881385135fbb7707cb646acb08b",
    "icon": "icons/com.jxyytf.zeppelin.png"
   }
  ],

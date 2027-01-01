@@ -16,7 +16,7 @@ const ICONS = { "Hearts": "heart.fill", "Stars": "star.fill", "Dots": "circle.fi
 const CELLULAR = ["STUIStatusBarCellularCondensedItem", "STUIStatusBarCellularExpandedItem"];     // next to the Dynamic Island; where there is more room
 const EDGE = 22, GAP = 4;                                       // the text stays this far from the screen's edge and from the clock
 
-let on = true, recs = [], turn = 0, stopTurns = null, song = null, hooked = {}, hides = {};
+let on = true, recs = [], turn = 0, stopTurns = null, song = null, asked = 0, hooked = {}, hides = {};
 
 const P = k => pref(k);
 function hex(text, or) {
@@ -83,12 +83,23 @@ function shown(region) {
   return list.filter(d => d.isEnabled() && d.view());
 }
 
+// --- the song ------------------------------------------------------------------------------------------------------------
+// SpringBoard itself no longer knows the title on iOS 27 (setNowPlayingInfo: only brings "first track, last track"). MediaRemote does.
+const songs = () => on && P("song") && turns();
+function readSong() {
+  song = null; const R = cls("MRNowPlayingRequest"), item = R ? R.localNowPlayingItem() : null, m = item ? item.metadata() : null, t = m ? m.title() : null;
+  if (t) song = String(t);
+}
+function heard() {                                              // apps report the same song again and again: one look for all that comes within a moment
+  if (Date.now() - asked < 400) return; asked = Date.now(); after(0.4, () => { if (songs()) safely(readSong); });
+}
+
 // --- clock and text ------------------------------------------------------------------------------------------------
 function shownNow() {                                           // what is there instead of the clock at the moment, or null
   const list = [null];
   if (text()) list.push(text());
   if (P("date")) list.push(new Date().toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }));
-  if (P("song") && song) { const m = cls("SBMediaController").sharedInstance(); if (m && m.isPlaying()) list.push("\u266B " + song); }
+  if (P("song") && song && cls("MRNowPlayingRequest").localIsPlaying()) list.push("\u266B " + song);       // (SBMediaController isPlaying says no after a respring while music plays)
   return list[turn % list.length];
 }
 function fade(view) {
@@ -227,11 +238,13 @@ function addHooks() {                                           // each only if 
     if (on && P(key) && !hides[key]) hides[key] = classes.map(c => always(c, "canEnableDisplayItem:fromData:", 0));        // iOS closes the gap by itself
     for (const set of hides[key] || []) set(on && !!P(key));
   }
-  if (P("song") && turns()) once("song", () => {
-    const read = info => { let t = null; if (info) for (const k of Object.keys(info)) if (/InfoTitle$/.test(k)) t = String(info[k]); song = t; };
-    safely(() => read(cls("SBMediaController").sharedInstance()._nowPlayingInfo()));
-    hook("SBMediaController", "setNowPlayingInfo:", (self, orig, info) => { orig(info); if (on && P("song")) read(info); });
-  });
+  if (songs()) {
+    once("song", () => {
+      for (const m of ["_mediaRemoteNowPlayingInfoDidChange:", "_mediaRemoteNowPlayingApplicationDidChange:", "_mediaRemoteNowPlayingApplicationIsPlayingDidChange:"])
+        hook("SBMediaController", m, (self, orig, note) => { orig(note); if (songs()) heard(); });
+    });
+    safely(readSong);                                           // (every time: nobody listened while it was turned off)
+  }
 }
 function dressAll() {                                           // the bars that are there already
   for (const bar of views("STUIStatusBar")) {
@@ -249,7 +262,7 @@ function restyle() {
   addHooks(); startTurns(); safely(dressAll);
 }
 
-log("Zeppelin Reborn 1.1: start on", device.model, "iOS", device.system);
+log("Zeppelin Reborn 1.2: start on", device.model, "iOS", device.system);
 restyle();
 let changes = 0;
 onPrefs(() => { const mine = ++changes; after(0.2, () => { if (mine === changes) restyle(); }); });
