@@ -84,6 +84,9 @@ Swiping up still unlocks.
 When a notification arrives on the locked iPhone, the screen first shows a large icon or the sender's photo, the name, and a
 glow in the app's colors. Then the icon flies down into the normal notification. Tap to close it early.
 
+With **Go dark again afterwards** (off by default) the screen turns off again instead, or goes back to the always-on display. Tap
+before that to stay on the lock screen. It also stays on for a call, or if something else turns on the screen.
+
 Settings: how long it stays (1 to 10 seconds), the glow (from the app, five gradients or none), a black or blurred
 background, normal or round app icon, size, the sender's photo, the name, the message text (off by default), lighting up the
 always-on display, and apps to skip.

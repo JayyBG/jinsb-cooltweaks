@@ -1,7 +1,7 @@
 {
   "id": "com.jxyytf.shortlook",
   "name": "ShortLook Reborn",
-  "version": "1.1",
+  "version": "1.2",
   "author": "jxyytf",
   "section": "Lock Screen",
   "icon": "icon.png",
@@ -15,6 +15,12 @@
       "min": 1,
       "max": 10,
       "step": 0.5
+    },
+    {
+      "key": "dark",
+      "title": "Go dark again afterwards",
+      "kind": "switch",
+      "default": false
     },
     {
       "key": "colors",
@@ -92,7 +98,7 @@
     },
     {
       "kind": "note",
-      "title": "Tap to close it early. If iOS hides your previews, only the app is shown until Face ID sees you. In your pocket and for silent notifications the screen stays dark."
+      "title": "Tap to close it early. \"Go dark again afterwards\" turns the screen off again instead of showing the lock screen; tap before that to stay on the lock screen. If iOS hides your previews, only the app is shown until Face ID sees you. In your pocket and for silent notifications the screen stays dark."
     }
   ]
 }

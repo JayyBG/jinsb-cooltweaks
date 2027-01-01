@@ -1,5 +1,5 @@
 // ShortLook Reborn - a notification first fills the lock screen: a big icon, who it is from, a glow in the app's colors.
-// Then the icon flies to the small notification, which was there all the time.
+// Then the icon flies to the small notification, which was there all the time. Or the screen goes dark again, if you want that.
 //
 // Everything is one view on top of the lock screen. It is made once and used again; between two notifications it is hidden.
 // It shows a name or a message only when iOS would show them too (Settings > Notifications > Show Previews).
@@ -9,7 +9,7 @@ const PALETTES = {
   "Rainbow": ["#FF3B30", "#FF9F0A", "#FFE620", "#30D158", "#22D3EE", "#3B6BFF", "#BF5AF2"],
 };
 const ICON = 180;                                               // the largest the icon can be
-let on = true, ui = null, showing = null, stopWatching = null, turn = 0, covered = false;
+let on = true, ui = null, showing = null, stopWatching = null, turn = 0, covered = false, resting = false, wanted = false, restedAt = 0;
 
 const P = k => pref(k);
 const number = (k, or) => { const n = Number(P(k)); return n > 0 ? n : or; };
@@ -121,12 +121,12 @@ function show(request) {
   const said = fill(request), y = ui.at[1], mine = ++turn; showing = { request, open: said.open };
   host.addSubview_(ui.box); ui.box.setHidden_(false); ui.box.setUserInteractionEnabled_(true);
   if (!again && !covered) move(ui.back, "opacity", 0, 1, 0.25);
-  covered = false; icons(0, number("seconds", 2.5) + 0.5);
+  covered = resting = false; icons(0, number("seconds", 2.5) + (P("dark") ? 4 : 0.5));
   move(ui.glow, "opacity", 0, 0.75, 0.6, 0.1); move(ui.glow, "transform.scale", 0.5, 1, 0.9, 0.05);
   move(ui.disc, "opacity", 0, 1, 0.2, 0.05); move(ui.disc, "transform.scale", 0.25, 1, 0, 0.05, true); move(ui.disc, "position.y", y + 90, y, 0, 0.05, true);
   move(ui.badge, "opacity", 0, 1, 0.15, 0.35); move(ui.badge, "transform.scale", 0.2, 1, 0, 0.35, true);
   [ui.title, ui.app, ui.message].forEach((v, i) => { move(v, "opacity", 0, 1, 0.35, 0.28 + i * 0.08); });
-  watch(); after(number("seconds", 2.5), () => { if (mine === turn) safely(leave); });
+  watch(); after(number("seconds", 2.5), () => { if (mine === turn) safely(P("dark") ? rest : leave); });
 }
 function watch() {                                              // only while it is on the screen
   if (stopWatching) stopWatching(); let open = 0;
@@ -155,13 +155,30 @@ function leave() {                                              // the icon flie
   } else { move(ui.disc, "transform.scale", 1, 0.6, 0.3); move(ui.disc, "opacity", 1, 0, 0.3); }
   after(0.6, () => { if (mine === turn) safely(end); });
 }
+// Dark again, as it was before the notification. The black stays until the screen is off, so the lock screen is not seen.
+// Not if something else wants the screen too: a call, an alarm, the charger, an app you skip.
+function calling() { return !!safely(() => { const t = cls("SBTelephonyManager").sharedTelephonyManager(); return t.inCall() || t.incomingCallExists(); }); }
+function rest() {
+  if (!showing) return; if (wanted || calling() || !manager().isUILocked()) { leave(); return; }
+  const mine = turn; resting = true;                            // (a touch or the next notification changes the turn)
+  for (const v of [ui.disc, ui.badge, ui.title, ui.app, ui.message]) move(v, "opacity", 1, 0, 0.3); move(ui.glow, "opacity", 0.75, 0, 0.3);
+  after(0.32, () => { if (mine === turn && resting) safely(() => light().setBacklightState_source_(3, 3)); });       // as the side button does: the always-on display, or dark
+  after(3, () => { if (mine === turn && resting) safely(uncover); });       // iOS kept the screen on
+}
+function uncover() {                                            // the lock screen after all
+  const mine = ++turn; showing = null; resting = false; ui.box.setUserInteractionEnabled_(false); if (stopWatching) { stopWatching(); stopWatching = null; }
+  move(ui.back, "opacity", 1, 0, 0.3); icons(1, 0.3); after(0.32, () => { if (mine === turn) safely(end); });
+}
+function rested() {                                             // it is dark now. If Face ID has seen you in the meantime, the iPhone locks again, as your passcode settings say
+  end(); restedAt = Date.now(); safely(() => cls("UIApplication").sharedApplication().authenticationController().revokeAuthenticationImmediatelyIfNecessaryForPublicReason_("ShortLook"));
+}
 function end() {
-  turn++; if (showing || covered) icons(0, 0); showing = null; covered = false; if (stopWatching) { stopWatching(); stopWatching = null; }
+  turn++; if (showing || covered) icons(0, 0); showing = null; covered = resting = wanted = false; if (stopWatching) { stopWatching(); stopWatching = null; }
   if (ui) { ui.box.setHidden_(true); ui.box.removeFromSuperview(); }
 }
 
 // --- when ------------------------------------------------------------------------------------------------------------
-let pocket = null, waiting = null;
+let pocket = null, waiting = null, ours = false;
 function lit() {                                              // iOS lights up the screen for this notification, right now
   const request = waiting; waiting = null;
   after(0.02, () => { if (!safely(() => { if (!request || !on || !manager().isUILocked()) return false; show(request); return true; }) && covered) safely(end); });
@@ -178,6 +195,7 @@ hook("SBNCScreenController", "turnOnScreenForNotificationRequest:", (self, orig,
   let mine = false;
   if (on) safely(() => { const c = request.content(); mine = !skipped(request, clean(c.header()) || clean(c.defaultHeader())); });
   if (mine) waiting = request; else if (!covered) waiting = null;
+  if (!mine && (showing || covered)) wanted = true;
   if (mine && !showing && !covered) safely(() => { if (P("wake") && dimmed() && manager().isUILocked() && !inPocket(self)) cover(); });
   orig(request);
   if (mine) after(safely(() => cls("CMPocketStateManager").isPocketStateSupported()) ? 0.6 : 0.02, () => { safely(() => wake(self, request)); if (waiting === request && covered) safely(end); });
@@ -185,12 +203,19 @@ hook("SBNCScreenController", "turnOnScreenForNotificationRequest:", (self, orig,
 // The answer is there (or you take the iPhone out of your pocket): iOS lights up the screen.
 hook("SBNCScreenController", "_turnOnScreen", (self, orig) => {
   const dark = !safely(screenOn); if (waiting && dark && !showing && !covered) safely(() => { if (on && manager().isUILocked()) cover(); });
-  orig(); if (waiting) { if (dark || showing || covered) lit(); else waiting = null; }
+  ours = true; try { orig(); } finally { ours = false; }
+  if (waiting) { if (dark || showing || covered) lit(); else waiting = null; }
+});
+hook("SBBacklightController", "turnOnScreenFullyWithBacklightSource:", (self, orig, source) => {
+  orig(source);
+  // iOS's own timer for this notification still runs after we made it dark: start it again, or it would end the next look after a second or two
+  if (Date.now() - restedAt < 20000) after(0.05, () => safely(() => manager().idleTimerGlobalCoordinator().resetIdleTimerForReason_("ShortLook")));
+  if (!ours && (showing || covered)) { wanted = true; if (resting) after(0.02, () => { if (resting) safely(uncover); }); }
 });
 hook("SBNCScreenController", "pocketStateManager:didUpdateState:", (self, orig, source, state) => { orig(source, state); pocket = state; });
-hook("UIControl", "beginTrackingWithTouch:withEvent:", (self, orig) => { orig(); if (showing && ui && self.isEqual_(ui.box)) after(0.02, () => safely(leave)); });       // (no return: Apple's own answer is passed on)
-hook("SBLockScreenManager", "backlightController:didTransitionToBacklightState:source:", (self, orig, l, state, source) => { orig(l, state, source); if (showing && !l.screenIsOn()) after(0.02, () => safely(() => { if (!screenOn()) end(); })); });
+hook("UIControl", "beginTrackingWithTouch:withEvent:", (self, orig) => { orig(); if (showing && ui && self.isEqual_(ui.box)) after(0.02, () => safely(resting ? uncover : leave)); });       // (no return: Apple's own answer is passed on)
+hook("SBLockScreenManager", "backlightController:didTransitionToBacklightState:source:", (self, orig, l, state, source) => { orig(l, state, source); if (showing && !l.screenIsOn()) after(0.02, () => safely(() => { if (!screenOn()) (resting ? rested : end)(); })); });
 
 onPrefs(() => safely(() => { end(); ui = null; }));
 onSwitch(state => { on = !!state; waiting = null; safely(() => { end(); ui = null; }); });
-log("ShortLook Reborn 1.1: start on", device.model, "iOS", device.system);
+log("ShortLook Reborn 1.2: start on", device.model, "iOS", device.system);
