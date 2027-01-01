@@ -5,12 +5,12 @@
   {
    "id": "com.jxyytf.notislandtest",
    "name": "NotisLand Test",
-   "version": "0.1",
+   "version": "0.2",
    "author": "jxyytf",
    "description": "A test: notifications grow out of the Dynamic Island, in the color of their app.",
    "section": "Tests",
-   "file": "packages/com.jxyytf.notislandtest-0.1.json",
-   "sha256": "f3a912ae203f66a20965ab2d0fe89860564ab012da5c9378855956700e2cf7f0"
+   "file": "packages/com.jxyytf.notislandtest-0.2.json",
+   "sha256": "d5ab29d256c79b0a9313a174b224b0fc8e592e6361609d272fad9e43a07d740e"
   }
  ]
 }
