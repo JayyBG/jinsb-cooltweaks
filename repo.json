@@ -25,6 +25,17 @@
    "icon": "icons/com.jxyytf.iconchanger.png"
   },
   {
+   "id": "com.jxyytf.lagoon",
+   "name": "Lagoon",
+   "version": "1.0",
+   "author": "jxyytf",
+   "description": "Notifications grow out of the Dynamic Island, in Liquid Glass with the color of their app.",
+   "section": "System",
+   "file": "https://github.com/JayyBG/jinsb-cooltweaks/releases/download/packages/com.jxyytf.lagoon-1.0.json",
+   "sha256": "a7d3d48e03423b46d3d467ee5f4448f1a462a1dae92543431e8ddda8f8deb99c",
+   "icon": "icons/com.jxyytf.lagoon.png"
+  },
+  {
    "id": "com.jxyytf.locationtoggle",
    "name": "Location Toggle",
    "version": "1.0",

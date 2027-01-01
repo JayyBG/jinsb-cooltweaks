@@ -1,6 +1,6 @@
 # jxyytf's Repo — a source for [jinsb](https://github.com/34306/jinsb)
 
-A hostable jinsb source with nine tweaks:
+A hostable jinsb source with ten tweaks:
 
 - **VideoLockscreen**: a looping video behind the lock screen.
 - **LockHTML Reborn**: a built-in animation or any web page behind the lock screen.
@@ -11,6 +11,7 @@ A hostable jinsb source with nine tweaks:
 - **ShortLook Reborn**: notifications light up your lock screen like on the Apple Watch.
 - **Icon Changer**: any photo as an app icon, picked from the menu of the app itself.
 - **Location Toggle**: Location Services on and off from Control Center.
+- **Lagoon**: notifications grow out of the Dynamic Island, in Liquid Glass.
 
 Use VideoLockscreen or LockHTML Reborn, not both at a time: they fill the same place.
 
@@ -107,6 +108,17 @@ A round button at the top of Control Center, next to the power button. Tap it to
 It is the same switch as in Settings → Privacy & Security, so off means off for every app, and Find My cannot locate your
 iPhone either. The button only shows while your iPhone is unlocked, so nobody can turn off your location from the lock screen.
 Removing the tweak leaves Location Services the way you last set it. Idea: Ahmed (ahmadof_ on X).
+
+## Lagoon
+
+A notification that arrives while you use your iPhone grows out of the Dynamic Island, and goes back into it when it is done.
+It is made of Liquid Glass, with the color of the app at the top. Pictures and the Time Sensitive label fit inside.
+
+Settings: the background (glass or solid, in the color of the app or in black), and **Show examples**, which shows up to ten of
+your apps one after another. The examples make no sound and nothing stays behind.
+
+Only the banner changes, not the lock screen or Notification Center. Without a Dynamic Island, and in landscape, the banner
+gets the color but does not move. Idea for the glass: peaceman_12 on X.
 
 ## Repo layout
 

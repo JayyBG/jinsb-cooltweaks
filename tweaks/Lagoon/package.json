@@ -1,0 +1,33 @@
+{
+  "id": "com.jxyytf.lagoon",
+  "name": "Lagoon",
+  "version": "1.0",
+  "author": "jxyytf",
+  "section": "System",
+  "icon": "icon.png",
+  "description": "Notifications grow out of the Dynamic Island, in Liquid Glass with the color of their app.",
+  "prefs": [
+    {
+      "key": "background",
+      "title": "Background",
+      "kind": "choice",
+      "default": "Glass, app color",
+      "options": [
+        "Glass, app color",
+        "Glass, black",
+        "Solid app color",
+        "Solid black"
+      ]
+    },
+    {
+      "key": "samples",
+      "title": "Show examples",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "kind": "note",
+      "title": "Examples: up to ten of your apps, one after another, so you can see their colors. They make no sound and nothing stays behind. Switch it off and on to see them again. On an iPhone without a Dynamic Island the banner only gets the color."
+    }
+  ]
+}
