@@ -23,6 +23,17 @@
    "file": "packages/com.34306.videolockscreen-1.8.json",
    "sha256": "1b6667a5d65b222f8c3215b8acfabc9e44064ea308698a7c4911d179fbb336e3",
    "icon": "icons/com.34306.videolockscreen.png"
+  },
+  {
+   "id": "com.jxyytf.volumebar",
+   "name": "Volume Bar",
+   "version": "1.0",
+   "author": "jxyytf",
+   "description": "Your own colors, shape and side for the iOS volume bar. Dragging it still works.",
+   "section": "System",
+   "file": "packages/com.jxyytf.volumebar-1.0.json",
+   "sha256": "9ba874088224cd6141490a85fd5a06e93197a06cc64886bec287308e4d17d7a8",
+   "icon": "icons/com.jxyytf.volumebar.png"
   }
  ],
  "icon": "icon.png"

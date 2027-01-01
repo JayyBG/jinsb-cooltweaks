@@ -1,11 +1,12 @@
 # jxyytf's Repo — a source for [jinsb](https://github.com/34306/jinsb)
 
-A hostable jinsb source with two lock screen tweaks:
+A hostable jinsb source with three tweaks:
 
 - **VideoLockscreen**: a looping video behind the lock screen.
 - **LockHTML Reborn**: a built-in animation or any web page behind the lock screen.
+- **Volume Bar**: your own colors, shape and side for the iOS volume bar.
 
-Use one of the two at a time: both fill the same place.
+Use VideoLockscreen or LockHTML Reborn, not both at a time: they fill the same place.
 
 ## Add it to the app
 
@@ -34,6 +35,12 @@ Settings: where to show it, fit, darken %, and sound (off by default). A short, 
 
 Shows the built-in animation. For a page of your own, set **Show** to "Web page (URL)" and paste its address.
 Leave touches off so that swiping up still unlocks.
+
+## Volume Bar
+
+Restyles the volume bar of iOS, so dragging it works as before. Settings: colors (eight gradients, "Loudness" from green
+to red, two colors of your own, or Apple's), shape (Apple, Slim, Chunky, Tall), left or right side, the volume as a
+number, and how long the bar stays. It shows up when you change a setting, so you see the new look right away.
 
 ## Repo layout
 

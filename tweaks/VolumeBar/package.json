@@ -1,0 +1,19 @@
+{
+  "id": "com.jxyytf.volumebar",
+  "name": "Volume Bar",
+  "version": "1.0",
+  "author": "jxyytf",
+  "section": "System",
+  "icon": "icon.png",
+  "description": "Your own colors, shape and side for the iOS volume bar. Dragging it still works.",
+  "prefs": [
+    { "key": "colors", "title": "Colors", "kind": "choice", "default": "Sunset", "options": ["Sunset", "Ocean", "Aurora", "Candy", "Lime", "Fire", "Gold", "Midnight", "Loudness", "Custom", "Apple"] },
+    { "key": "color1", "title": "Custom color, bottom (like #FF2D78)", "kind": "text", "default": "#FF2D78" },
+    { "key": "color2", "title": "Custom color, top (like #FF9A3D)", "kind": "text", "default": "#FF9A3D" },
+    { "key": "shape", "title": "Shape", "kind": "choice", "default": "Apple", "options": ["Apple", "Slim", "Chunky", "Tall"] },
+    { "key": "side", "title": "Side of the screen", "kind": "choice", "default": "Left", "options": ["Left", "Right"] },
+    { "key": "percent", "title": "Show the volume as a number", "kind": "switch", "default": true },
+    { "key": "stay", "title": "Stays on the screen (seconds)", "kind": "slider", "default": 1, "min": 1, "max": 5, "step": 0.5 },
+    { "kind": "note", "title": "\u201cLoudness\u201d goes from green to red as it gets louder. The bar shows up when you change a setting, so you can see the new look." }
+  ]
+}
