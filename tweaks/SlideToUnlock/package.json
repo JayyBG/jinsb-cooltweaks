@@ -1,0 +1,20 @@
+{
+  "id": "com.jxyytf.slidetounlock",
+  "name": "Slide to Unlock",
+  "version": "1.0",
+  "author": "jxyytf",
+  "section": "Lock Screen",
+  "icon": "icon.png",
+  "description": "The classic slider is back on the lock screen: glass, the original look or only the text, with your own words and colors.",
+  "prefs": [
+    { "key": "style", "title": "Style", "kind": "choice", "default": "Glass", "options": ["Glass", "Classic", "Only text"] },
+    { "key": "text", "title": "Your text", "kind": "text", "default": "slide to unlock" },
+    { "key": "colors", "title": "Colors", "kind": "choice", "default": "White", "options": ["White", "Sunset", "Ocean", "Aurora", "Candy", "Lime", "Fire", "Gold", "Rainbow", "Custom"] },
+    { "key": "color1", "title": "Custom color 1 (like #FF2D78)", "kind": "text", "default": "#FF2D78" },
+    { "key": "color2", "title": "Custom color 2 (like #FF9A3D)", "kind": "text", "default": "#FF9A3D" },
+    { "key": "hideButtons", "title": "Hide the flashlight and camera (wider slider)", "kind": "switch", "default": false },
+    { "key": "hideBar", "title": "Hide the white bar at the bottom", "kind": "switch", "default": true },
+    { "key": "haptic", "title": "Vibrate when you reach the end", "kind": "switch", "default": true },
+    { "kind": "note", "title": "Face ID and your passcode work as always: if the iPhone has not recognized you yet, you get the passcode screen. Swiping up still works too." }
+  ]
+}

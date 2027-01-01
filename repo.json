@@ -25,6 +25,17 @@
    "icon": "icons/com.34306.lockhtml.png"
   },
   {
+   "id": "com.jxyytf.slidetounlock",
+   "name": "Slide to Unlock",
+   "version": "1.0",
+   "author": "jxyytf",
+   "description": "The classic slider is back on the lock screen: glass, the original look or only the text, with your own words and colors.",
+   "section": "Lock Screen",
+   "file": "https://github.com/JayyBG/jinsb-cooltweaks/releases/download/packages/com.jxyytf.slidetounlock-1.0.json",
+   "sha256": "86dc5f81b445367e201b96b4b1929019d985a1ed1ac994d4e45cb5212a66469a",
+   "icon": "icons/com.jxyytf.slidetounlock.png"
+  },
+  {
    "id": "com.34306.videolockscreen",
    "name": "VideoLockscreen",
    "version": "1.8",

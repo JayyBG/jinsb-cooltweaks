@@ -1,12 +1,13 @@
 # jxyytf's Repo — a source for [jinsb](https://github.com/34306/jinsb)
 
-A hostable jinsb source with five tweaks:
+A hostable jinsb source with six tweaks:
 
 - **VideoLockscreen**: a looping video behind the lock screen.
 - **LockHTML Reborn**: a built-in animation or any web page behind the lock screen.
 - **Volume Bar**: your own colors, shape and side for the iOS volume bar.
 - **Edge Glow**: light along the edge of the screen for notifications, charging, low battery and new songs.
 - **Zeppelin Reborn**: your own text, colors and signal icons in the status bar.
+- **Slide to Unlock**: the classic slider on the lock screen.
 
 Use VideoLockscreen or LockHTML Reborn, not both at a time: they fill the same place.
 
@@ -61,6 +62,15 @@ together with clock tweaks such as jinsb's own "2nd".
 
 Icons you hide stay hidden when jinsb is closed. They come back when you turn the setting or the tweak off, or after a
 respring.
+
+## Slide to Unlock
+
+The classic slider on the lock screen. Styles: Glass, Classic (the original look) and Only text. You can change the words
+and the colors (White, eight gradients or two colors of your own). It sits between the flashlight and the camera; hide those
+for a slider as wide as the original. The white bar at the bottom is hidden too, unless you turn that off.
+
+It does not get around Face ID or your passcode: if the iPhone has not recognized you yet, you get the passcode screen.
+Swiping up still unlocks.
 
 ## Repo layout
 
