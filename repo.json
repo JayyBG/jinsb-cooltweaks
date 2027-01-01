@@ -5,12 +5,12 @@
   {
    "id": "com.jxyytf.classictest",
    "name": "Classic iOS Test",
-   "version": "0.1",
+   "version": "0.2",
    "author": "jxyytf",
-   "description": "A test: the look of iOS 6. Glass dock, shiny icons, red badges and the old lock screen clock.",
+   "description": "A test: the look of iOS 6. The old lock screen with slide to unlock and notifications, glass dock, shiny icons and red badges.",
    "section": "Tests",
-   "file": "packages/com.jxyytf.classictest-0.1.json",
-   "sha256": "b8ccb9184534a0271ecabee29d1c418330731b3e6b2e934b2266f59d4e0ff823"
+   "file": "packages/com.jxyytf.classictest-0.2.json",
+   "sha256": "1327935b5d555aacfb135cda6ae4935570d94d7559ea54afa9554e79f3bb4203"
   },
   {
    "id": "com.jxyytf.locationtoggletest",
