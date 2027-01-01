@@ -3,6 +3,16 @@
  "description": "Test tweaks. They may not work.",
  "packages": [
   {
+   "id": "com.jxyytf.iconchangertest",
+   "name": "Icon Changer Test",
+   "version": "0.1",
+   "author": "jxyytf",
+   "description": "A test: hold an app, tap \"Change icon\" and pick a photo. That photo is its icon.",
+   "section": "Tests",
+   "file": "packages/com.jxyytf.iconchangertest-0.1.json",
+   "sha256": "39711aa2d54ff6cc1aabf521fcd6064614dc9067ad2bd238da458becd5c2131b"
+  },
+  {
    "id": "com.jxyytf.notislandtest",
    "name": "NotisLand Test",
    "version": "0.2",
