@@ -66,6 +66,8 @@ respring.
 
 - `source.json`, `tweaks/` — the editable source
 - `repo.json`, `packages/` — the built output the app reads (regenerate with jinsb's `tools/make_source.py`)
+- [Releases](https://github.com/JayyBG/jinsb-cooltweaks/releases/tag/packages) — where the app downloads the packages from, so that GitHub counts the downloads
+- `release.py` — uploads new packages to the release and points `repo.json` at them
 
 ## Rebuild after editing
 
@@ -74,4 +76,7 @@ In this folder, with a clone of [jinsb](https://github.com/34306/jinsb) for its 
 ```
 python3 /path/to/jinsb/tools/make_source.py . -o /tmp/build
 cp -R /tmp/build/repo.json /tmp/build/packages /tmp/build/icons .
+python3 release.py
 ```
+
+`python3 release.py stats` shows the downloads of every version.

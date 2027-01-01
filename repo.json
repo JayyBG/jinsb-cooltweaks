@@ -9,7 +9,7 @@
    "author": "jxyytf",
    "description": "Light runs along the edge of your screen for notifications, charging, low battery and new songs.",
    "section": "System",
-   "file": "packages/com.jxyytf.edgeglow-1.0.json",
+   "file": "https://github.com/JayyBG/jinsb-cooltweaks/releases/download/packages/com.jxyytf.edgeglow-1.0.json",
    "sha256": "6d5f823cb3b29d46a5795c17c08ed22d58d8fcec94ad6c12b9a31f2e3c66aba8",
    "icon": "icons/com.jxyytf.edgeglow.png"
   },
@@ -20,7 +20,7 @@
    "author": "jxyytf",
    "description": "A live web page or animated HTML behind your lock screen. Use the built-in animation, or point it at any URL (your own hosted page, a shader, a CodePen). Renders above the wallpaper, below the clock and notifications.",
    "section": "Lock Screen",
-   "file": "packages/com.34306.lockhtml-1.3.json",
+   "file": "https://github.com/JayyBG/jinsb-cooltweaks/releases/download/packages/com.34306.lockhtml-1.3.json",
    "sha256": "7b19a53ce261652a6262e5325d9530555af15f55ec09498f9b105632c649a5c8",
    "icon": "icons/com.34306.lockhtml.png"
   },
@@ -31,7 +31,7 @@
    "author": "jxyytf",
    "description": "Plays a looping video behind the lock screen. Save a clip as lockscreen.mov or lockscreen.mp4 in the jinsb folder in Files.",
    "section": "Lock Screen",
-   "file": "packages/com.34306.videolockscreen-1.8.json",
+   "file": "https://github.com/JayyBG/jinsb-cooltweaks/releases/download/packages/com.34306.videolockscreen-1.8.json",
    "sha256": "1b6667a5d65b222f8c3215b8acfabc9e44064ea308698a7c4911d179fbb336e3",
    "icon": "icons/com.34306.videolockscreen.png"
   },
@@ -42,7 +42,7 @@
    "author": "jxyytf",
    "description": "Your own colors, shape and side for the iOS volume bar. Dragging it still works.",
    "section": "System",
-   "file": "packages/com.jxyytf.volumebar-1.0.json",
+   "file": "https://github.com/JayyBG/jinsb-cooltweaks/releases/download/packages/com.jxyytf.volumebar-1.0.json",
    "sha256": "9ba874088224cd6141490a85fd5a06e93197a06cc64886bec287308e4d17d7a8",
    "icon": "icons/com.jxyytf.volumebar.png"
   },
@@ -53,7 +53,7 @@
    "author": "jxyytf",
    "description": "Your own text or emoji next to the clock, a gradient status bar, and hearts, stars or dots as signal bars.",
    "section": "System",
-   "file": "packages/com.jxyytf.zeppelin-1.0.json",
+   "file": "https://github.com/JayyBG/jinsb-cooltweaks/releases/download/packages/com.jxyytf.zeppelin-1.0.json",
    "sha256": "4bccc906c2494f19dcd25d25d1420a36f0c92272e3457ca73ee6e062d0783879",
    "icon": "icons/com.jxyytf.zeppelin.png"
   }
