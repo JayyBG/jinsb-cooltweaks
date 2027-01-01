@@ -14,6 +14,17 @@
    "icon": "icons/com.jxyytf.edgeglow.png"
   },
   {
+   "id": "com.jxyytf.iconchanger",
+   "name": "Icon Changer",
+   "version": "1.0",
+   "author": "jxyytf",
+   "description": "Any photo as an app icon: hold an app, tap \"Change icon\" and pick one. No bundle identifiers, and the original is one tap away.",
+   "section": "Home Screen",
+   "file": "https://github.com/JayyBG/jinsb-cooltweaks/releases/download/packages/com.jxyytf.iconchanger-1.0.json",
+   "sha256": "fb26d207313a49eeeb159e09f19d7aaaaeccef7279eadea1b652cdb426a953a9",
+   "icon": "icons/com.jxyytf.iconchanger.png"
+  },
+  {
    "id": "com.34306.lockhtml",
    "name": "LockHTML Reborn",
    "version": "1.3",

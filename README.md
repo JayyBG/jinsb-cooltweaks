@@ -1,6 +1,6 @@
 # jxyytf's Repo — a source for [jinsb](https://github.com/34306/jinsb)
 
-A hostable jinsb source with seven tweaks:
+A hostable jinsb source with eight tweaks:
 
 - **VideoLockscreen**: a looping video behind the lock screen.
 - **LockHTML Reborn**: a built-in animation or any web page behind the lock screen.
@@ -9,6 +9,7 @@ A hostable jinsb source with seven tweaks:
 - **Zeppelin Reborn**: your own text, colors and signal icons in the status bar.
 - **Slide to Unlock**: the classic slider on the lock screen.
 - **ShortLook Reborn**: notifications light up your lock screen like on the Apple Watch.
+- **Icon Changer**: any photo as an app icon, picked from the menu of the app itself.
 
 Use VideoLockscreen or LockHTML Reborn, not both at a time: they fill the same place.
 
@@ -86,6 +87,16 @@ always-on display, and apps to skip.
 It follows Settings → Notifications → Show Previews: if iOS hides your previews, only the app is shown until Face ID has
 recognized you. Silent notifications do not light up the screen, and in your pocket it stays dark. Whether you see a photo
 depends on the app that sends the notification. Written from scratch, inspired by the jailbreak tweak ShortLook.
+
+## Icon Changer
+
+Hold an app on the Home Screen or in the App Library, tap **Change icon**, pick a photo and crop it. **Original icon** in the
+same menu puts the old one back. The new icon shows on the Home Screen, in the Dock, folders, the App Library and the app
+switcher; other places, such as Settings, can still show the original. With dark, tinted or clear icons your photo keeps its
+own colors. The app itself is not changed.
+
+After a respring your icons come back when you inject the tweak again. Turn the tweak off to see all the originals. When you
+are done changing icons you can hide the button in the settings.
 
 ## Repo layout
 

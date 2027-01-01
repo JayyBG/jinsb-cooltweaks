@@ -1,0 +1,13 @@
+{
+  "id": "com.jxyytf.iconchanger",
+  "name": "Icon Changer",
+  "version": "1.0",
+  "author": "jxyytf",
+  "section": "Home Screen",
+  "icon": "icon.png",
+  "description": "Any photo as an app icon: hold an app, tap \"Change icon\" and pick one. No bundle identifiers, and the original is one tap away.",
+  "prefs": [
+    { "key": "menu", "title": "Show \"Change icon\" in the menu", "kind": "switch", "default": true },
+    { "kind": "note", "title": "Hold an app on the Home Screen or in the App Library, tap \"Change icon\" and pick a photo. \"Original icon\" in the same menu puts the old one back. After a respring your icons come back when you inject this tweak again." }
+  ]
+}
