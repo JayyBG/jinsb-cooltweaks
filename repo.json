@@ -13,6 +13,16 @@
    "sha256": "b8ccb9184534a0271ecabee29d1c418330731b3e6b2e934b2266f59d4e0ff823"
   },
   {
+   "id": "com.jxyytf.locationtoggletest",
+   "name": "Location Toggle Test",
+   "version": "0.1",
+   "author": "jxyytf",
+   "description": "A test: turn Location Services on and off from Control Center, with one tap.",
+   "section": "Tests",
+   "file": "packages/com.jxyytf.locationtoggletest-0.1.json",
+   "sha256": "352e2b4674d1afd23e9354dd6eb27b797b663bdfe8d7e35eaee78440dcc36bf7"
+  },
+  {
    "id": "com.jxyytf.notislandtest",
    "name": "NotisLand Test",
    "version": "0.2",
