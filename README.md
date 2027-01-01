@@ -1,6 +1,6 @@
 # jxyytf's Repo — a source for [jinsb](https://github.com/34306/jinsb)
 
-A hostable jinsb source with ten tweaks:
+A hostable jinsb source with eleven tweaks:
 
 - **VideoLockscreen**: a looping video behind the lock screen.
 - **LockHTML Reborn**: a built-in animation or any web page behind the lock screen.
@@ -12,6 +12,7 @@ A hostable jinsb source with ten tweaks:
 - **Icon Changer**: any photo as an app icon, picked from the menu of the app itself.
 - **Location Toggle**: Location Services on and off from Control Center.
 - **Lagoon**: notifications grow out of the Dynamic Island, in Liquid Glass.
+- **LastLook Reborn**: a black lock screen with the time and the apps you missed something from.
 
 Use VideoLockscreen or LockHTML Reborn, not both at a time: they fill the same place.
 
@@ -119,6 +120,19 @@ your apps one after another. The examples make no sound and nothing stays behind
 
 Only the banner changes, not the lock screen or Notification Center. Without a Dynamic Island, and in landscape, the banner
 gets the color but does not move. Idea for the glass: peaceman_12 on X.
+
+## LastLook Reborn
+
+Lock your iPhone and the screen turns black, with only the time, the date, the battery, the song that plays and the apps you
+missed something from.
+
+- **Automatic** stays if the always-on display of your iPhone is turned on. Otherwise it shows for a few seconds after you lock.
+- **Always** also stays on iPhones without an always-on display. That keeps the screen on and uses more battery, so it goes dark
+  after the minutes you choose, below a battery level, in Low Power Mode and in a pocket.
+
+Tap it for the lock screen (Face ID waits until then), or press the side button to make it dark. Settings: the style, color,
+brightness and place of the clock, app icons, colored dots or only a number, and switches for the date, the battery and the song.
+The idea is from LastLook by AnthoPak. Asked for by unknown89390 on X.
 
 ## Repo layout
 

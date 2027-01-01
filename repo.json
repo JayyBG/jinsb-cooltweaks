@@ -36,6 +36,17 @@
    "icon": "icons/com.jxyytf.lagoon.png"
   },
   {
+   "id": "com.jxyytf.lastlook",
+   "name": "LastLook Reborn",
+   "version": "1.0",
+   "author": "jxyytf",
+   "description": "Lock your iPhone and the screen turns black, with only the time and the apps you missed something from. For a few seconds, or all the time.",
+   "section": "Lock Screen",
+   "file": "https://github.com/JayyBG/jinsb-cooltweaks/releases/download/packages/com.jxyytf.lastlook-1.0.json",
+   "sha256": "00cf12728b11f1e9078a77c63fa5de73aac23b94036246b3576d12941e453aac",
+   "icon": "icons/com.jxyytf.lastlook.png"
+  },
+  {
    "id": "com.jxyytf.locationtoggle",
    "name": "Location Toggle",
    "version": "1.0",

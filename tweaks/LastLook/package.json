@@ -1,0 +1,26 @@
+{
+  "id": "com.jxyytf.lastlook",
+  "name": "LastLook Reborn",
+  "version": "1.0",
+  "author": "jxyytf",
+  "section": "Lock Screen",
+  "icon": "icon.png",
+  "description": "Lock your iPhone and the screen turns black, with only the time and the apps you missed something from. For a few seconds, or all the time.",
+  "prefs": [
+    { "key": "mode", "title": "How long it stays", "kind": "choice", "default": "Automatic", "options": ["Automatic", "A few seconds", "Always"] },
+    { "key": "seconds", "title": "A few seconds: how many", "kind": "slider", "default": 8, "min": 3, "max": 30, "step": 1 },
+    { "key": "place", "title": "Where the clock is", "kind": "choice", "default": "Center", "options": ["Center", "Top"] },
+    { "key": "style", "title": "Clock", "kind": "choice", "default": "Light", "options": ["Thin", "Light", "Regular", "Bold", "Rounded"] },
+    { "key": "color", "title": "Color", "kind": "choice", "default": "White", "options": ["White", "Red", "Orange", "Green", "Blue", "Pink"] },
+    { "key": "brightness", "title": "Brightness (%)", "kind": "slider", "default": 85, "min": 30, "max": 100, "step": 5 },
+    { "key": "icons", "title": "What you missed", "kind": "choice", "default": "App icons", "options": ["App icons", "Colored dots", "Only a number", "None"] },
+    { "key": "counts", "title": "Show how many", "kind": "switch", "default": true },
+    { "key": "old", "title": "Older notifications too", "kind": "switch", "default": false },
+    { "key": "date", "title": "Show the date", "kind": "switch", "default": true },
+    { "key": "battery", "title": "Show the battery", "kind": "switch", "default": true },
+    { "key": "song", "title": "Show the song that plays", "kind": "switch", "default": true },
+    { "key": "minutes", "title": "Always: minutes until it goes dark", "kind": "slider", "default": 30, "min": 5, "max": 240, "step": 5 },
+    { "key": "low", "title": "Always: not below this battery level (%)", "kind": "slider", "default": 20, "min": 0, "max": 80, "step": 5 },
+    { "kind": "note", "title": "Automatic: it stays if the always-on display of your iPhone is turned on. Otherwise it shows for a few seconds after you lock. Always: it also stays on iPhones without an always-on display. That keeps the screen on and uses more battery, so it goes dark after the minutes above, with a low battery or in Low Power Mode. Tap it for the lock screen (Face ID waits until then), or press the side button to make it dark." }
+  ]
+}
