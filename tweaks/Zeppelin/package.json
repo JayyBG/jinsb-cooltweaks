@@ -1,0 +1,113 @@
+{
+  "id": "com.jxyytf.zeppelin",
+  "name": "Zeppelin Reborn",
+  "version": "1.0",
+  "author": "jxyytf",
+  "section": "System",
+  "icon": "icon.png",
+  "description": "Your own text or emoji next to the clock, a gradient status bar, and hearts, stars or dots as signal bars.",
+  "prefs": [
+    {
+      "key": "text",
+      "title": "Your text or emoji",
+      "kind": "text",
+      "default": "🔥"
+    },
+    {
+      "key": "place",
+      "title": "Where it goes",
+      "kind": "choice",
+      "default": "Next to the clock",
+      "options": [
+        "Next to the clock",
+        "Takes turns with the clock"
+      ]
+    },
+    {
+      "key": "date",
+      "title": "Taking turns: show the date",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "song",
+      "title": "Taking turns: show the song",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "seconds",
+      "title": "Taking turns: seconds each",
+      "kind": "slider",
+      "default": 5,
+      "min": 3,
+      "max": 15,
+      "step": 1
+    },
+    {
+      "key": "colors",
+      "title": "Colors",
+      "kind": "choice",
+      "default": "Sunset",
+      "options": [
+        "Sunset",
+        "Ocean",
+        "Aurora",
+        "Candy",
+        "Lime",
+        "Fire",
+        "Gold",
+        "Midnight",
+        "Rainbow",
+        "Custom",
+        "Apple"
+      ]
+    },
+    {
+      "key": "color1",
+      "title": "Custom color 1 (like #FF2D78)",
+      "kind": "text",
+      "default": "#FF2D78"
+    },
+    {
+      "key": "color2",
+      "title": "Custom color 2 (like #FF9A3D)",
+      "kind": "text",
+      "default": "#FF9A3D"
+    },
+    {
+      "key": "icons",
+      "title": "Color the signal and Wi-Fi too",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "signal",
+      "title": "Signal bars",
+      "kind": "choice",
+      "default": "Apple",
+      "options": [
+        "Apple",
+        "Hearts",
+        "Stars",
+        "Dots"
+      ]
+    },
+    {
+      "key": "hideSignal",
+      "title": "Hide the signal",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "hideWifi",
+      "title": "Hide Wi-Fi",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "kind": "note",
+      "title": "About 6 characters fit next to the clock; longer text gets smaller. When it takes turns with the clock there is more room, and long song titles scroll. The battery stays as it is."
+    }
+  ]
+}

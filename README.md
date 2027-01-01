@@ -1,11 +1,12 @@
 # jxyytf's Repo — a source for [jinsb](https://github.com/34306/jinsb)
 
-A hostable jinsb source with four tweaks:
+A hostable jinsb source with five tweaks:
 
 - **VideoLockscreen**: a looping video behind the lock screen.
 - **LockHTML Reborn**: a built-in animation or any web page behind the lock screen.
 - **Volume Bar**: your own colors, shape and side for the iOS volume bar.
 - **Edge Glow**: light along the edge of the screen for notifications, charging, low battery and new songs.
+- **Zeppelin Reborn**: your own text, colors and signal icons in the status bar.
 
 Use VideoLockscreen or LockHTML Reborn, not both at a time: they fill the same place.
 
@@ -49,6 +50,17 @@ Light runs along the edge of the screen, on top of any app and on the lock scree
 colors (nine gradients or two colors of your own), thickness, speed, laps, and a switch for each event. Charging is always
 green; low battery pulses red at 20, 10 and 5 percent. Silent notifications do not glow. While the always-on display is
 dimmed nothing can glow, so it waits up to 10 seconds for the screen to wake.
+
+## Zeppelin Reborn
+
+Puts your own text or emoji in the status bar. "Next to the clock" has room for about 6 characters (longer text gets
+smaller). "Takes turns with the clock" shows the clock, your text, the date and the current song one after the other; long
+titles scroll. Other settings: colors (nine gradients, two colors of your own, or Apple's), hearts, stars or dots as
+signal bars, and hiding the signal or Wi-Fi. The battery stays as it is. It does not change the clock itself, so it works
+together with clock tweaks such as jinsb's own "2nd".
+
+Icons you hide stay hidden when jinsb is closed. They come back when you turn the setting or the tweak off, or after a
+respring.
 
 ## Repo layout
 

@@ -45,6 +45,17 @@
    "file": "packages/com.jxyytf.volumebar-1.0.json",
    "sha256": "9ba874088224cd6141490a85fd5a06e93197a06cc64886bec287308e4d17d7a8",
    "icon": "icons/com.jxyytf.volumebar.png"
+  },
+  {
+   "id": "com.jxyytf.zeppelin",
+   "name": "Zeppelin Reborn",
+   "version": "1.0",
+   "author": "jxyytf",
+   "description": "Your own text or emoji next to the clock, a gradient status bar, and hearts, stars or dots as signal bars.",
+   "section": "System",
+   "file": "packages/com.jxyytf.zeppelin-1.0.json",
+   "sha256": "4bccc906c2494f19dcd25d25d1420a36f0c92272e3457ca73ee6e062d0783879",
+   "icon": "icons/com.jxyytf.zeppelin.png"
   }
  ],
  "icon": "icon.png"
