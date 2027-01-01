@@ -175,9 +175,11 @@ function recheck() {                                            // the flashligh
   hint(false); coverButtons();
   if (!P("hideButtons") && hasButtons(ui.host) !== ui.seen) { remove(); build(); }
 }
-function keep() { if (!on) return; if (ui && ui.box.superview()) return; remove(); build(); }
+function keep() {                                               // (iOS sometimes brings its white bar back)
+  if (!on) return; if (ui && ui.box.superview()) { if (!asleep) hint(false); return; } remove(); build();
+}
 
-log("Slide to Unlock 1.0: start on", device.model, "iOS", device.system);
+log("Slide to Unlock 1.1: start on", device.model, "iOS", device.system);
 safely(keep); every(1, () => safely(keep));
 onPrefs(() => { const now = ++changes; after(0.2, () => { if (now === changes) safely(() => { remove(); keep(); }); }); });
 onSwitch(state => { on = !!state; safely(() => { remove(); keep(); }); });

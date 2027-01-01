@@ -1,7 +1,7 @@
 {
   "id": "com.jxyytf.zeppelin",
   "name": "Zeppelin Reborn",
-  "version": "1.0",
+  "version": "1.1",
   "author": "jxyytf",
   "section": "System",
   "icon": "icon.png",
@@ -12,6 +12,12 @@
       "title": "Your text or emoji",
       "kind": "text",
       "default": "🔥"
+    },
+    {
+      "key": "noText",
+      "title": "No text or emoji, only the colors",
+      "kind": "switch",
+      "default": false
     },
     {
       "key": "place",

@@ -31,8 +31,8 @@ function palette() {                                            // null: Apple's
   if (name === "Custom") { const a = hex(P("color1"), "#FF2D78"); return [a, hex(P("color2"), a)]; }
   return PALETTES[name] || PALETTES.Sunset;
 }
-const text = () => String(P("text") || "").trim();
-const turns = () => String(P("place")) === "Takes turns with the clock";
+const text = () => P("noText") ? "" : String(P("text") || "").trim();
+const turns = () => !P("noText") && String(P("place")) === "Takes turns with the clock";       // (noText: only the colors)
 const emoji = s => /\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20E3/u.test(s);
 
 // --- layers ------------------------------------------------------------------------------------------------------
@@ -69,12 +69,18 @@ function textBox() {                                            // a label with 
 }
 function strip(rec) {                                           // Apple's original again
   for (const t of rec.things || []) give(t);
-  rec.things = []; rec.eraser = rec.box = rec.marks = rec.key = null; slide(rec, 0);
+  rec.things = []; rec.eraser = rec.box = rec.marks = rec.key = null; home(rec); rec.others = null;
 }
 function record(kind, view, bar) {
   let rec = recs.find(r => r.view.isEqual_(view)); if (rec) return rec;
   const now = Date.now(); recs = recs.filter(r => now - r.born < 5000 || r.view.window() ? true : (strip(r), false));           // of bars that are gone
   rec = { kind, view, bar, things: [], born: now }; recs.push(rec); return rec;
+}
+
+// What a part of the bar shows. (Not displayItemStates: its keys are no texts, and since jinsb 2.4 such a dictionary arrives empty.)
+function shown(region) {
+  const set = region ? region.displayItems() : null, list = set ? set.array() : [];
+  return list.filter(d => d.isEnabled() && d.view());
 }
 
 // --- clock and text ------------------------------------------------------------------------------------------------
@@ -90,7 +96,7 @@ function fade(view) {
   a.setFromValue_(0); a.setToValue_(1); a.setDuration_(0.35); view.layer().addAnimation_forKey_(a, "fade");
 }
 function dressClock(rec) {
-  const view = rec.view, colors = palette(), b = view.bounds(), key = [colors, turns(), P("text")].join("|");
+  const view = rec.view, colors = palette(), b = view.bounds(), key = [colors, turns(), text()].join("|");
   if (rec.key !== key) {
     strip(rec); rec.key = key; rec.said = null; const add = t => { view.addSubview_(t.view); rec.things.push(t); return t; };
     if (turns()) { rec.eraser = add(eraser(grown(b, 3), true)); rec.eraser.view.setHidden_(true); }
@@ -112,29 +118,42 @@ function write(rec) {
     rec.box.view.setHidden_(!now);
     if (now) { const l = rec.box.label; l.setText_(now); rec.size = l.sizeThatFits_([2000, 40]).map(Math.ceil); rec.box.shine.setHidden_(!palette() || emoji(now)); }
   }
-  if (now) place(rec); else slide(rec, 0);
+  if (now) place(rec); else home(rec);
 }
-function place(rec) {                                           // between the screen's edge and the Dynamic Island, which grows and shrinks
-  if (!rec.box || !rec.said) return;
-  const view = rec.view, b = view.bounds(), at = view.convertRect_toView_(b, rec.bar), island = rec.bar.avoidanceFrame();
-  const end = (island[2] > 0 ? island[0] : rec.bar.bounds()[2] / 2 - 65) - 5, middle = at[0] + at[2] / 2, [w, h] = rec.size;
-  const y = (b[3] - h) / 2;
-  if (turns()) {
-    const room = Math.min(w, end - EDGE), left = Math.max(EDGE, Math.min(middle - room / 2, end - room));
-    rec.box.view.setFrame_([left - at[0], y, room, h]); rec.box.label.setFrame_([0, 0, w, h]); roll(rec, w - room);
-    return;
+// Between the screen's edge and the Dynamic Island, which grows and shrinks. The silent bell, the location arrow and the like
+// stand next to the clock: they make room for the text.
+function neighbors(rec, at) {
+  const list = [];
+  for (const d of shown(rec.bar.regions().leading)) {
+    const view = d.view(); if (view.isEqual_(rec.view)) continue;
+    const f = view.convertRect_toView_(view.bounds(), rec.bar); if (f[2] < 1 || f[1] > at[1] + at[3] || f[1] + f[3] < at[1]) continue;      // (not in this row)
+    const old = (rec.others || []).find(o => o.view.isEqual_(view)) || { view };
+    old.from = f[0]; old.to = f[0] + f[2]; old.right = f[0] + f[2] / 2 > at[0] + at[2] / 2; list.push(old);
   }
-  const room = Math.min(w, end - EDGE - at[2] - GAP), all = at[2] + GAP + room;
-  rec.box.view.setHidden_(room < 12); if (room < 12) { slide(rec, 0); return; }
-  const left = Math.max(EDGE, Math.min(middle - all / 2, end - all));
-  rec.box.label.setFrame_([0, 0, room, h]); rec.box.view.setFrame_([at[2] + GAP, y, room, h]);
-  slide(rec, left - at[0]);
+  for (const o of rec.others || []) if (!list.includes(o)) slide(o, 0);
+  return rec.others = list;
 }
-// Moves the clock aside for the text, with an animation that stands still. It runs out after 100 seconds and is renewed in time
-// (the clock is updated every minute), so the clock goes back to its place by itself when jinsb is closed.
+function place(rec) {
+  if (!rec.box || !rec.said) return;
+  const view = rec.view, b = view.bounds(), at = view.convertRect_toView_(b, rec.bar), island = rec.bar.avoidanceFrame(), others = neighbors(rec, at);
+  const end = (island[2] > 0 ? island[0] : rec.bar.bounds()[2] / 2 - 65) - 5, [w, h] = rec.size, y = (b[3] - h) / 2;
+  const from = Math.min(at[0], ...others.map(o => o.from)), to = Math.max(at[0] + at[2], ...others.map(o => o.to));
+  const rest = to - from - (turns() ? at[2] : -GAP), room = Math.min(w, end - EDGE - rest), all = rest + room;              // (rest: everything but the text)
+  if (room < 12) { rec.box.view.setHidden_(true); if (rec.eraser) rec.eraser.view.setHidden_(true); home(rec); return; }
+  rec.box.view.setHidden_(false); if (rec.eraser) rec.eraser.view.setHidden_(false);
+  const by = Math.max(EDGE, Math.min((from + to) / 2 - all / 2, end - all)) - from;                                          // everything moves by this, what is on the right also by the text
+  for (const o of others) slide(o, by + (o.right ? room + (turns() ? -at[2] : GAP) : 0));
+  if (turns()) { rec.box.view.setFrame_([by, y, room, h]); rec.box.label.setFrame_([0, 0, w, h]); roll(rec, w - room); return; }
+  rec.box.label.setFrame_([0, 0, room, h]); rec.box.view.setFrame_([at[2] + GAP, y, room, h]);
+  slide(rec, by);
+}
+function home(rec) { slide(rec, 0); for (const o of rec.others || []) slide(o, 0); }       // all where iOS has put them
+// Moves the clock or a neighbor aside for the text, with an animation that stands still. It runs out after 100 seconds and is
+// renewed in time (the clock is updated every minute), so all go back to their places by themselves when jinsb is closed.
 function slide(rec, x) {
-  x = Math.round(x * 3) / 3; const now = Date.now(); if ((rec.x || 0) === x && (!x || now - rec.slid < 25000)) return;
-  rec.x = x; rec.slid = now; const layer = rec.view.layer(); if (!x) { layer.removeAnimationForKey_("zeppelin"); return; }
+  x = Math.round(x * 3) / 3; const now = Date.now(); if (!x && !rec.x) return; const layer = rec.view.layer();
+  if (rec.x === x && now - rec.slid < 25000 && layer.animationForKey_("zeppelin")) return;
+  rec.x = x; rec.slid = now; if (!x) { layer.removeAnimationForKey_("zeppelin"); return; }
   const a = cls("CABasicAnimation").animationWithKeyPath_("transform.translation.x");
   a.setFromValue_(x); a.setToValue_(x); a.setDuration_(100); layer.addAnimation_forKey_(a, "zeppelin");
 }
@@ -186,8 +205,7 @@ function later(bar) {                                           // one look per 
   after(0.01, () => { waiting = waiting.filter(b => !b.isEqual_(bar)); if (on) safely(() => scan(bar)); });
 }
 function scan(bar) {
-  for (const s of Object.values(bar.displayItemStates())) {
-    const display = s.displayItem(); if (!display.isEnabled()) continue;
+  for (const region of Object.values(bar.regions())) for (const display of shown(region)) {
     const item = display.item(); if (/TimeItem|Cellular\w*Item|WifiItem/.test(String(item.class()))) dress(item, display);
   }
 }
@@ -198,9 +216,9 @@ function addHooks() {                                           // each only if 
       orig(frame, settings, options); if (on) after(0.02, () => safely(() => { for (const r of recs) if (r.kind === "clock") place(r); }));
     });
   });
+  // once per update of a bar (its items are updated one by one, some 50 calls for every app that opens)
+  if (wantsIcons() || text() || turns()) once("bar", () => hook("STUIStatusBar", "_updateDisplayedItemsWithData:styleAttributes:extraAnimations:", (self, orig) => { orig(); if (on) later(self); }));
   if (wantsIcons()) once("icons", () => {
-    // once per update of a bar (its items are updated one by one, some 50 calls for every app that opens)
-    hook("STUIStatusBar", "_updateDisplayedItemsWithData:styleAttributes:extraAnimations:", (self, orig) => { orig(); if (on) later(self); });
     hook("STUIStatusBarCellularSignalView", "applyStyleAttributes:", (self, orig, style) => {        // black or white
       orig(style); if (on) safely(() => { const r = recs.find(x => x.view.isEqual_(self)); if (r) dressIcon(r); });
     });
@@ -231,7 +249,7 @@ function restyle() {
   addHooks(); startTurns(); safely(dressAll);
 }
 
-log("Zeppelin Reborn 1.0: start on", device.model, "iOS", device.system);
+log("Zeppelin Reborn 1.1: start on", device.model, "iOS", device.system);
 restyle();
 let changes = 0;
 onPrefs(() => { const mine = ++changes; after(0.2, () => { if (mine === changes) restyle(); }); });

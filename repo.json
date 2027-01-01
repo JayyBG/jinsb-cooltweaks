@@ -27,12 +27,12 @@
   {
    "id": "com.jxyytf.slidetounlock",
    "name": "Slide to Unlock",
-   "version": "1.0",
+   "version": "1.1",
    "author": "jxyytf",
    "description": "The classic slider is back on the lock screen: glass, the original look or only the text, with your own words and colors.",
    "section": "Lock Screen",
-   "file": "https://github.com/JayyBG/jinsb-cooltweaks/releases/download/packages/com.jxyytf.slidetounlock-1.0.json",
-   "sha256": "86dc5f81b445367e201b96b4b1929019d985a1ed1ac994d4e45cb5212a66469a",
+   "file": "https://github.com/JayyBG/jinsb-cooltweaks/releases/download/packages/com.jxyytf.slidetounlock-1.1.json",
+   "sha256": "63b4ef0bd5b9e6a0c78680fae4acb1d5487f5aa53dc8936a03e5af3e82ce98c2",
    "icon": "icons/com.jxyytf.slidetounlock.png"
   },
   {
@@ -60,12 +60,12 @@
   {
    "id": "com.jxyytf.zeppelin",
    "name": "Zeppelin Reborn",
-   "version": "1.0",
+   "version": "1.1",
    "author": "jxyytf",
    "description": "Your own text or emoji next to the clock, a gradient status bar, and hearts, stars or dots as signal bars.",
    "section": "System",
-   "file": "https://github.com/JayyBG/jinsb-cooltweaks/releases/download/packages/com.jxyytf.zeppelin-1.0.json",
-   "sha256": "4bccc906c2494f19dcd25d25d1420a36f0c92272e3457ca73ee6e062d0783879",
+   "file": "https://github.com/JayyBG/jinsb-cooltweaks/releases/download/packages/com.jxyytf.zeppelin-1.1.json",
+   "sha256": "43e562789183700422a2c1bf282c82b22c0f71decd36fac15f4daa56761501ce",
    "icon": "icons/com.jxyytf.zeppelin.png"
   }
  ],

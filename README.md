@@ -56,7 +56,8 @@ dimmed nothing can glow, so it waits up to 10 seconds for the screen to wake.
 
 Puts your own text or emoji in the status bar. "Next to the clock" has room for about 6 characters (longer text gets
 smaller). "Takes turns with the clock" shows the clock, your text, the date and the current song one after the other; long
-titles scroll. Other settings: colors (nine gradients, two colors of your own, or Apple's), hearts, stars or dots as
+titles scroll. The silent bell and the location arrow make room for your text. Want no text at all? Turn on "No text or emoji,
+only the colors". Other settings: colors (nine gradients, two colors of your own, or Apple's), hearts, stars or dots as
 signal bars, and hiding the signal or Wi-Fi. The battery stays as it is. It does not change the clock itself, so it works
 together with clock tweaks such as jinsb's own "2nd".
 
