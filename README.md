@@ -1,10 +1,11 @@
 # jxyytf's Repo — a source for [jinsb](https://github.com/34306/jinsb)
 
-A hostable jinsb source with three tweaks:
+A hostable jinsb source with four tweaks:
 
 - **VideoLockscreen**: a looping video behind the lock screen.
 - **LockHTML Reborn**: a built-in animation or any web page behind the lock screen.
 - **Volume Bar**: your own colors, shape and side for the iOS volume bar.
+- **Edge Glow**: light along the edge of the screen for notifications, charging, low battery and new songs.
 
 Use VideoLockscreen or LockHTML Reborn, not both at a time: they fill the same place.
 
@@ -41,6 +42,13 @@ Leave touches off so that swiping up still unlocks.
 Restyles the volume bar of iOS, so dragging it works as before. Settings: colors (eight gradients, "Loudness" from green
 to red, two colors of your own, or Apple's), shape (Apple, Slim, Chunky, Tall), left or right side, the volume as a
 number, and how long the bar stays. It shows up when you change a setting, so you see the new look right away.
+
+## Edge Glow
+
+Light runs along the edge of the screen, on top of any app and on the lock screen. Settings: style (Comet, Twins, Ring),
+colors (nine gradients or two colors of your own), thickness, speed, laps, and a switch for each event. Charging is always
+green; low battery pulses red at 20, 10 and 5 percent. Silent notifications do not glow. While the always-on display is
+dimmed nothing can glow, so it waits up to 10 seconds for the screen to wake.
 
 ## Repo layout
 

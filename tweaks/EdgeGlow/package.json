@@ -1,0 +1,109 @@
+{
+  "id": "com.jxyytf.edgeglow",
+  "name": "Edge Glow",
+  "version": "1.0",
+  "author": "jxyytf",
+  "section": "System",
+  "icon": "icon.png",
+  "description": "Light runs along the edge of your screen for notifications, charging, low battery and new songs.",
+  "prefs": [
+    {
+      "key": "style",
+      "title": "Style",
+      "kind": "choice",
+      "default": "Comet",
+      "options": [
+        "Comet",
+        "Twins",
+        "Ring"
+      ]
+    },
+    {
+      "key": "colors",
+      "title": "Colors",
+      "kind": "choice",
+      "default": "Sunset",
+      "options": [
+        "Sunset",
+        "Ocean",
+        "Aurora",
+        "Candy",
+        "Lime",
+        "Fire",
+        "Gold",
+        "Midnight",
+        "Rainbow",
+        "Custom"
+      ]
+    },
+    {
+      "key": "color1",
+      "title": "Custom color 1 (like #FF2D78)",
+      "kind": "text",
+      "default": "#FF2D78"
+    },
+    {
+      "key": "color2",
+      "title": "Custom color 2 (like #FF9A3D)",
+      "kind": "text",
+      "default": "#FF9A3D"
+    },
+    {
+      "key": "width",
+      "title": "Thickness",
+      "kind": "slider",
+      "default": 4,
+      "min": 2,
+      "max": 12,
+      "step": 1
+    },
+    {
+      "key": "speed",
+      "title": "Speed",
+      "kind": "choice",
+      "default": "Normal",
+      "options": [
+        "Slow",
+        "Normal",
+        "Fast"
+      ]
+    },
+    {
+      "key": "laps",
+      "title": "Laps",
+      "kind": "slider",
+      "default": 1,
+      "min": 1,
+      "max": 5,
+      "step": 1
+    },
+    {
+      "key": "notify",
+      "title": "Notifications",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "charge",
+      "title": "Charging (green)",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "low",
+      "title": "Low battery (red)",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "music",
+      "title": "New song",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "kind": "note",
+      "title": "It glows when you change a setting, so you can see the new look. Low battery pulses at 20, 10 and 5 percent. While the always-on display is dimmed nothing can glow: it then waits up to 10 seconds for the screen to wake."
+    }
+  ]
+}

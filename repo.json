@@ -3,6 +3,17 @@
  "description": "A small source for jinsb. Starts with VideoLockscreen - a looping video behind the lock screen.",
  "packages": [
   {
+   "id": "com.jxyytf.edgeglow",
+   "name": "Edge Glow",
+   "version": "1.0",
+   "author": "jxyytf",
+   "description": "Light runs along the edge of your screen for notifications, charging, low battery and new songs.",
+   "section": "System",
+   "file": "packages/com.jxyytf.edgeglow-1.0.json",
+   "sha256": "6d5f823cb3b29d46a5795c17c08ed22d58d8fcec94ad6c12b9a31f2e3c66aba8",
+   "icon": "icons/com.jxyytf.edgeglow.png"
+  },
+  {
    "id": "com.34306.lockhtml",
    "name": "LockHTML Reborn",
    "version": "1.3",
