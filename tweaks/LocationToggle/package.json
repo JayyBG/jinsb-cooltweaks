@@ -1,0 +1,25 @@
+{
+  "id": "com.jxyytf.locationtoggle",
+  "name": "Location Toggle",
+  "version": "1.0",
+  "author": "jxyytf",
+  "section": "Control Center",
+  "icon": "icon.png",
+  "description": "Turn Location Services on and off from Control Center, with one tap.",
+  "prefs": [
+    {
+      "key": "place",
+      "title": "Where the button goes",
+      "kind": "choice",
+      "default": "Next to the power button",
+      "options": [
+        "Next to the power button",
+        "Next to the plus"
+      ]
+    },
+    {
+      "kind": "note",
+      "title": "Blue is on, gray is off. It is the same switch as in Settings > Privacy & Security, so off means off for every app, and for Find My too. The button only shows while your iPhone is unlocked. Removing the tweak leaves Location Services the way you last set it."
+    }
+  ]
+}

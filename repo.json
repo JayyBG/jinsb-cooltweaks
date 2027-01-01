@@ -25,6 +25,17 @@
    "icon": "icons/com.jxyytf.iconchanger.png"
   },
   {
+   "id": "com.jxyytf.locationtoggle",
+   "name": "Location Toggle",
+   "version": "1.0",
+   "author": "jxyytf",
+   "description": "Turn Location Services on and off from Control Center, with one tap.",
+   "section": "Control Center",
+   "file": "https://github.com/JayyBG/jinsb-cooltweaks/releases/download/packages/com.jxyytf.locationtoggle-1.0.json",
+   "sha256": "8097375bcc5e4350e8875029ca4f4474414b7f0c64a4fec2f4b9ced5bc6a4a7e",
+   "icon": "icons/com.jxyytf.locationtoggle.png"
+  },
+  {
    "id": "com.34306.lockhtml",
    "name": "LockHTML Reborn",
    "version": "1.3",

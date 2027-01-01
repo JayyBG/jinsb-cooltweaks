@@ -1,6 +1,6 @@
 # jxyytf's Repo — a source for [jinsb](https://github.com/34306/jinsb)
 
-A hostable jinsb source with eight tweaks:
+A hostable jinsb source with nine tweaks:
 
 - **VideoLockscreen**: a looping video behind the lock screen.
 - **LockHTML Reborn**: a built-in animation or any web page behind the lock screen.
@@ -10,6 +10,7 @@ A hostable jinsb source with eight tweaks:
 - **Slide to Unlock**: the classic slider on the lock screen.
 - **ShortLook Reborn**: notifications light up your lock screen like on the Apple Watch.
 - **Icon Changer**: any photo as an app icon, picked from the menu of the app itself.
+- **Location Toggle**: Location Services on and off from Control Center.
 
 Use VideoLockscreen or LockHTML Reborn, not both at a time: they fill the same place.
 
@@ -97,6 +98,15 @@ own colors. The app itself is not changed.
 
 After a respring your icons come back when you inject the tweak again. Turn the tweak off to see all the originals. When you
 are done changing icons you can hide the button in the settings.
+
+## Location Toggle
+
+A round button at the top of Control Center, next to the power button. Tap it to turn Location Services on (blue) or off
+(gray). In the settings you can move it next to the plus instead. On an iPhone with a notch it can sit just below the notch.
+
+It is the same switch as in Settings → Privacy & Security, so off means off for every app, and Find My cannot locate your
+iPhone either. The button only shows while your iPhone is unlocked, so nobody can turn off your location from the lock screen.
+Removing the tweak leaves Location Services the way you last set it. Idea: Ahmed (ahmadof_ on X).
 
 ## Repo layout
 
