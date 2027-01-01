@@ -1,6 +1,6 @@
 # jxyytf's Repo — a source for [jinsb](https://github.com/34306/jinsb)
 
-A hostable jinsb source with six tweaks:
+A hostable jinsb source with seven tweaks:
 
 - **VideoLockscreen**: a looping video behind the lock screen.
 - **LockHTML Reborn**: a built-in animation or any web page behind the lock screen.
@@ -8,6 +8,7 @@ A hostable jinsb source with six tweaks:
 - **Edge Glow**: light along the edge of the screen for notifications, charging, low battery and new songs.
 - **Zeppelin Reborn**: your own text, colors and signal icons in the status bar.
 - **Slide to Unlock**: the classic slider on the lock screen.
+- **ShortLook Reborn**: notifications light up your lock screen like on the Apple Watch.
 
 Use VideoLockscreen or LockHTML Reborn, not both at a time: they fill the same place.
 
@@ -72,6 +73,19 @@ for a slider as wide as the original. The white bar at the bottom is hidden too,
 
 It does not get around Face ID or your passcode: if the iPhone has not recognized you yet, you get the passcode screen.
 Swiping up still unlocks.
+
+## ShortLook Reborn
+
+When a notification arrives on the locked iPhone, the screen first shows a large icon or the sender's photo, the name, and a
+glow in the app's colors. Then the icon flies down into the normal notification. Tap to close it early.
+
+Settings: how long it stays (1 to 10 seconds), the glow (from the app, five gradients or none), a black or blurred
+background, round or normal app icon, size, the sender's photo, the name, the message text (off by default), lighting up the
+always-on display, and apps to skip.
+
+It follows Settings → Notifications → Show Previews: if iOS hides your previews, only the app is shown until Face ID has
+recognized you. Silent notifications do not light up the screen, and in your pocket it stays dark. Whether you see a photo
+depends on the app that sends the notification. Written from scratch, inspired by the jailbreak tweak ShortLook.
 
 ## Repo layout
 

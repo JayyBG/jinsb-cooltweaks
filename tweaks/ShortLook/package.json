@@ -1,0 +1,98 @@
+{
+  "id": "com.jxyytf.shortlook",
+  "name": "ShortLook Reborn",
+  "version": "1.0",
+  "author": "jxyytf",
+  "section": "Lock Screen",
+  "icon": "icon.png",
+  "description": "Notifications light up your lock screen like on the Apple Watch: a large icon or the sender's photo, the name, and a glow in the app's colors.",
+  "prefs": [
+    {
+      "key": "seconds",
+      "title": "How long it stays (seconds)",
+      "kind": "slider",
+      "default": 2.5,
+      "min": 1,
+      "max": 10,
+      "step": 0.5
+    },
+    {
+      "key": "colors",
+      "title": "Glow",
+      "kind": "choice",
+      "default": "From the app",
+      "options": [
+        "From the app",
+        "Sunset",
+        "Ocean",
+        "Aurora",
+        "Candy",
+        "Rainbow",
+        "None"
+      ]
+    },
+    {
+      "key": "background",
+      "title": "Background",
+      "kind": "choice",
+      "default": "Black",
+      "options": [
+        "Black",
+        "Blur"
+      ]
+    },
+    {
+      "key": "shape",
+      "title": "App icon",
+      "kind": "choice",
+      "default": "Round like the watch",
+      "options": [
+        "Round like the watch",
+        "App icon"
+      ]
+    },
+    {
+      "key": "photo",
+      "title": "Show the sender's photo",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "showName",
+      "title": "Show the name or title",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "showText",
+      "title": "Show the message too",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "size",
+      "title": "Size",
+      "kind": "slider",
+      "default": 130,
+      "min": 90,
+      "max": 180,
+      "step": 10
+    },
+    {
+      "key": "wake",
+      "title": "Light up the always-on display",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "skip",
+      "title": "Skip these apps (names, with commas)",
+      "kind": "text",
+      "default": ""
+    },
+    {
+      "kind": "note",
+      "title": "Tap to close it early. If iOS hides your previews, only the app is shown until Face ID sees you. In your pocket and for silent notifications the screen stays dark."
+    }
+  ]
+}
