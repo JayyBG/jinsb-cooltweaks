@@ -5,12 +5,12 @@
   {
    "id": "com.jxyytf.barmojitest",
    "name": "Barmoji Test",
-   "version": "0.3",
+   "version": "0.4",
    "author": "jxyytf",
    "description": "A test: a row of emoji in the empty space under the keyboard. Tap one and it is typed. After the jailbreak tweak Barmoji by CPDigitalDarkroom.",
    "section": "Tests",
-   "file": "packages/com.jxyytf.barmojitest-0.3.json",
-   "sha256": "3df74bd86f4aa9451046c1f90ca8b1093f18cc8e6186d22c6feaee7e30dec674"
+   "file": "packages/com.jxyytf.barmojitest-0.4.json",
+   "sha256": "860f6209154c37ad582ef5d1d68001e85786118a694dd6a7c115016f6ff84fc8"
   },
   {
    "id": "com.jxyytf.classictest",
