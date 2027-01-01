@@ -15,12 +15,12 @@
   {
    "id": "com.jxyytf.notislandtest",
    "name": "NotisLand Test",
-   "version": "0.3",
+   "version": "0.4",
    "author": "jxyytf",
    "description": "A test: notifications grow out of the Dynamic Island, in Liquid Glass with the color of their app at the top.",
    "section": "Tests",
-   "file": "packages/com.jxyytf.notislandtest-0.3.json",
-   "sha256": "522f1683539dbab6dd5f5ef29338b08632753d809a0822e55b9eed02d198c35b"
+   "file": "packages/com.jxyytf.notislandtest-0.4.json",
+   "sha256": "d78fafa864812297c667f2eca5f7b5363ce94c7f5544e116a5b65ec9d198d543"
   }
  ]
 }
