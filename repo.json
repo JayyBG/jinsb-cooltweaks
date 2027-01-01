@@ -1,0 +1,16 @@
+{
+ "name": "jxyytf's Tests",
+ "description": "Test tweaks. They may not work.",
+ "packages": [
+  {
+   "id": "com.jxyytf.notislandtest",
+   "name": "NotisLand Test",
+   "version": "0.1",
+   "author": "jxyytf",
+   "description": "A test: notifications grow out of the Dynamic Island, in the color of their app.",
+   "section": "Tests",
+   "file": "packages/com.jxyytf.notislandtest-0.1.json",
+   "sha256": "f3a912ae203f66a20965ab2d0fe89860564ab012da5c9378855956700e2cf7f0"
+  }
+ ]
+}
