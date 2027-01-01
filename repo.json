@@ -13,6 +13,16 @@
    "sha256": "553b273d1037381d4f50650fc5eea37b1298ae953da7e055032a38cc2eac8252"
   },
   {
+   "id": "com.jxyytf.carriernametest",
+   "name": "Carrier Name Test",
+   "version": "0.1",
+   "author": "jxyytf",
+   "description": "A test: write your own text where iOS shows the name of your carrier, on the lock screen and in Control Center.",
+   "section": "Tests",
+   "file": "packages/com.jxyytf.carriernametest-0.1.json",
+   "sha256": "86449968f1813366053752849e6930df0f78f6794ac2e98aef4cb57e579f9c13"
+  },
+  {
    "id": "com.jxyytf.classictest",
    "name": "Classic iOS Test",
    "version": "0.4",
