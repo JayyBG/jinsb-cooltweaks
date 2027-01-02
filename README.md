@@ -1,6 +1,6 @@
 # jxyytf's Repo — a source for [jinsb](https://github.com/34306/jinsb)
 
-A hostable jinsb source with twelve tweaks:
+A hostable jinsb source with thirteen tweaks:
 
 - **VideoLockscreen**: a looping video behind the lock screen.
 - **LockHTML Reborn**: a built-in animation or any web page behind the lock screen.
@@ -14,6 +14,7 @@ A hostable jinsb source with twelve tweaks:
 - **Lagoon**: notifications grow out of the Dynamic Island, in Liquid Glass.
 - **LastLook Reborn**: a black lock screen with the time and the apps you missed something from.
 - **Carrier Name**: your own text instead of the name of your carrier.
+- **Axon27**: the apps of your notifications in a row under the lock screen clock.
 
 Use VideoLockscreen or LockHTML Reborn, not both at a time: they fill the same place.
 
@@ -29,7 +30,7 @@ The app appends `repo.json` itself. (GitHub Pages works too if you enable it: `h
 
 ## After an update
 
-An update does not restart a tweak that is already running. Close jinsb completely, open it again and tap **Inject**.
+An update does not restart a tweak that is already running. Switch the tweak off and on again in jinsb to start the new version.
 
 ## VideoLockscreen
 
@@ -150,6 +151,19 @@ real name.
 
 "No Service" and "SOS" stay as they are, so you still see when you have no connection. Nothing changes on your SIM or your
 connection, and Settings keeps showing the real name. Asked for by Black_Hacker_ on X, and many others.
+
+## Axon27
+
+The apps that sent you something stand in a row under the clock, on the lock screen and in Notification Center. Tap one to see
+only what it sent, tap it again for everything. With many apps the row scrolls sideways.
+
+Nothing is deleted. Everything is back when another app sends you something new, when you unlock, and when the screen turns off.
+Older notifications count too once you swipe up to see them; the X then clears only the app you are looking at. What a Focus
+hides stays hidden. The row shows when two or more apps sent you something.
+
+Settings: glass or no background, the size of the icons, the order (newest first, most notifications or by name), the numbers, and
+a small vibration when you tap. Written from scratch, inspired by the jailbreak tweak Axon by Nepeta, which goes back to Priority
+Hub by Thomas Finch.
 
 ## Repo layout
 

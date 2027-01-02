@@ -1,0 +1,17 @@
+{
+  "id": "com.jxyytf.axon27",
+  "name": "Axon27",
+  "version": "1.0",
+  "author": "jxyytf",
+  "section": "Lock Screen",
+  "icon": "icon.png",
+  "description": "The apps of your notifications in a row under the clock. Tap one to see only what it sent, tap it again for everything. Inspired by Axon by Nepeta.",
+  "prefs": [
+    { "key": "look", "title": "Background", "kind": "choice", "default": "Glass", "options": ["Glass", "No background"] },
+    { "key": "size", "title": "Icon size", "kind": "choice", "default": "Medium", "options": ["Small", "Medium", "Large"] },
+    { "key": "order", "title": "Order", "kind": "choice", "default": "Newest first", "options": ["Newest first", "Most notifications", "App name"] },
+    { "key": "numbers", "title": "Show how many", "kind": "switch", "default": true },
+    { "key": "buzz", "title": "Small vibration when you tap", "kind": "switch", "default": true },
+    { "kind": "note", "title": "The row is there when two or more apps sent you something. Nothing is deleted: when a new notification of another app comes in, or the next time you look at your iPhone, you see everything again.\n\nOlder notifications count too once you swipe up to see them. What a Focus hides stays hidden." }
+  ]
+}

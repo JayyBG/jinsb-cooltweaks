@@ -3,6 +3,17 @@
  "description": "A small source for jinsb. Starts with VideoLockscreen - a looping video behind the lock screen.",
  "packages": [
   {
+   "id": "com.jxyytf.axon27",
+   "name": "Axon27",
+   "version": "1.0",
+   "author": "jxyytf",
+   "description": "The apps of your notifications in a row under the clock. Tap one to see only what it sent, tap it again for everything. Inspired by Axon by Nepeta.",
+   "section": "Lock Screen",
+   "file": "https://github.com/JayyBG/jinsb-cooltweaks/releases/download/packages/com.jxyytf.axon27-1.0.json",
+   "sha256": "c6f95cc7d30a90edf8ec42048033b0b88869a3a078a8d7bb3889399941ce0cd0",
+   "icon": "icons/com.jxyytf.axon27.png"
+  },
+  {
    "id": "com.jxyytf.carriername",
    "name": "Carrier Name",
    "version": "1.0",
