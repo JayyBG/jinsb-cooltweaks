@@ -1,0 +1,16 @@
+{
+  "id": "com.jxyytf.barmoji",
+  "name": "Barmoji Reborn",
+  "version": "1.0",
+  "author": "jxyytf",
+  "section": "Keyboard",
+  "icon": "icon.png",
+  "description": "A row of emoji in the empty space under the keyboard. Tap one and it is typed. Needs a recent jinsb with \"Stay without jinsb\" on.",
+  "prefs": [
+    { "key": "emoji", "title": "Emoji", "kind": "choice", "default": "Recently used", "options": ["Recently used", "My own"] },
+    { "key": "own", "title": "My own emoji", "kind": "text", "default": "😂❤️🔥😭👍🙏😍💀🎉😊👀🥹" },
+    { "key": "tap", "title": "Vibrate on tap", "kind": "switch", "default": true },
+    { "key": "way", "title": "Typing", "kind": "choice", "default": "Direct", "options": ["Direct", "Copy and paste"] },
+    { "kind": "note", "title": "Swipe the row for more emoji. If a tap types nothing, set Typing to \"Copy and paste\": then the emoji replaces what you copied. The row does not show in landscape, on the lock screen or on iPhones with a home button. It needs a recent jinsb with \"Stay without jinsb\" on." }
+  ]
+}

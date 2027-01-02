@@ -14,6 +14,17 @@
    "icon": "icons/com.jxyytf.axon27.png"
   },
   {
+   "id": "com.jxyytf.barmoji",
+   "name": "Barmoji Reborn",
+   "version": "1.0",
+   "author": "jxyytf",
+   "description": "A row of emoji in the empty space under the keyboard. Tap one and it is typed. Needs a recent jinsb with \"Stay without jinsb\" on.",
+   "section": "Keyboard",
+   "file": "https://github.com/JayyBG/jinsb-cooltweaks/releases/download/packages/com.jxyytf.barmoji-1.0.json",
+   "sha256": "0bf898f0b998a916e3f433375e9e729a7fa2fa2d3fed66f592096aa3f67e8314",
+   "icon": "icons/com.jxyytf.barmoji.png"
+  },
+  {
    "id": "com.jxyytf.carriername",
    "name": "Carrier Name",
    "version": "1.0",

@@ -1,6 +1,6 @@
 # jxyytf's Repo — a source for [jinsb](https://github.com/34306/jinsb)
 
-A hostable jinsb source with thirteen tweaks:
+A hostable jinsb source with fourteen tweaks:
 
 - **VideoLockscreen**: a looping video behind the lock screen.
 - **LockHTML Reborn**: a built-in animation or any web page behind the lock screen.
@@ -15,6 +15,7 @@ A hostable jinsb source with thirteen tweaks:
 - **LastLook Reborn**: a black lock screen with the time and the apps you missed something from.
 - **Carrier Name**: your own text instead of the name of your carrier.
 - **Axon27**: the apps of your notifications in a row under the lock screen clock.
+- **Barmoji Reborn**: a row of emoji in the empty space under the keyboard.
 
 Use VideoLockscreen or LockHTML Reborn, not both at a time: they fill the same place.
 
@@ -164,6 +165,17 @@ hides stays hidden. The row shows when two or more apps sent you something.
 Settings: glass or no background, the size of the icons, the order (newest first, most notifications or by name), the numbers, and
 a small vibration when you tap. Written from scratch, inspired by the jailbreak tweak Axon by Nepeta, which goes back to Priority
 Hub by Thomas Finch.
+
+## Barmoji Reborn
+
+A row of emoji in the empty space under the keyboard, between the emoji key and the microphone. Tap one and it is typed. Swipe
+the row for more. It shows the emoji you used last, or the ones you choose yourself.
+
+It needs a recent jinsb with **Stay without jinsb** turned on, and an iPhone without a home button. In landscape and on the lock
+screen the row stays away. If a tap types nothing in an app, set **Typing** to "Copy and paste"; the emoji then replaces what you
+copied. On a new iPhone the row can cover the "Continue" button of Apple's keyboard tips: switch the tweak off for a moment.
+
+Written from scratch, the idea is from the jailbreak tweak Barmoji by CPDigitalDarkroom. Asked for by ZooByYear23 on X.
 
 ## Repo layout
 
