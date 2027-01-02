@@ -3,6 +3,16 @@
  "description": "Test tweaks. They may not work.",
  "packages": [
   {
+   "id": "com.jxyytf.axontest",
+   "name": "Axon Test",
+   "version": "0.1",
+   "author": "jxyytf",
+   "description": "A test: the apps of your notifications in a row under the clock. Tap one to see only what it sent, tap it again for everything. After the jailbreak tweak Axon by Nepeta.",
+   "section": "Tests",
+   "file": "packages/com.jxyytf.axontest-0.1.json",
+   "sha256": "b6144e9936785019b1c679d3fe77cd395a9a55482b76e9bb633f8c1dddd34833"
+  },
+  {
    "id": "com.jxyytf.barmojitest",
    "name": "Barmoji Test",
    "version": "0.4",
