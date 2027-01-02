@@ -3,16 +3,6 @@
  "description": "Test tweaks. They may not work.",
  "packages": [
   {
-   "id": "com.jxyytf.barmojitest",
-   "name": "Barmoji Test",
-   "version": "0.5",
-   "author": "jxyytf",
-   "description": "A test: a row of emoji in the empty space under the keyboard. Tap one and it is typed. After the jailbreak tweak Barmoji by CPDigitalDarkroom.",
-   "section": "Tests",
-   "file": "packages/com.jxyytf.barmojitest-0.5.json",
-   "sha256": "0e833c12978c501b00c19bc478f32703c4d962b1aa96a649f498aead6bba4059"
-  },
-  {
    "id": "com.jxyytf.classictest",
    "name": "Classic iOS Test",
    "version": "0.4",
