@@ -11,6 +11,16 @@
    "section": "Tests",
    "file": "packages/com.jxyytf.classictest-0.4.json",
    "sha256": "f2e42a4fc414822ec3f1eedddc5f8938065c328aa8fb0183ad81f1ca33d50fab"
+  },
+  {
+   "id": "com.jxyytf.pokecalltest",
+   "name": "PokeCall Test",
+   "version": "0.1",
+   "author": "jxyytf",
+   "description": "A test: an incoming call is a battle. FIGHT answers, RUN declines, HIDE leaves a banner, SWITCH shows the iOS call screen. With creatures and music of its own. After the jailbreak tweak PokeCall by Frozen Penguin.",
+   "section": "Tests",
+   "file": "packages/com.jxyytf.pokecalltest-0.1.json",
+   "sha256": "300792ce23df55c63461da385dda776b83d9344e77912965baddb69374bd19ac"
   }
  ]
 }
